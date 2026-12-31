@@ -588,9 +588,12 @@ body.light .sidebar{background:rgba(255,255,255,.9)}
 </svg>
 
 <script>
-// Set this after deploying your Cloudflare Worker.
-const API_URL = "https://YOUR-WORKER.workers.dev/api/chat";
-const HEALTH_URL = "https://YOUR-WORKER.workers.dev/api/health";
+
+const API_URL = "https://phzdutsglfagvcyjcoyk.supabase.co/functions/v1/Poko-ai";
+
+// এখানে নিজের Supabase Publishable Key বসাবে।
+// AI_API_KEY বা sb_secret key এখানে বসাবে না।
+const SUPABASE_PUBLISHABLE_KEY = "তোমার_SUPABASE_PUBLISHABLE_KEY";
 
 let user = "";
 let conversations = [];
@@ -599,188 +602,382 @@ let busy = false;
 
 const $ = id => document.getElementById(id);
 
-function showToast(message){
-  const el=$("toast");el.textContent=message;el.classList.add("show");
+function showToast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
   clearTimeout(window.toastTimer);
-  window.toastTimer=setTimeout(()=>el.classList.remove("show"),2600);
+  window.toastTimer = setTimeout(
+    () => el.classList.remove("show"), 2600
+  );
 }
-function enterApp(){
-  const name=$("displayName").value.trim();
-  if(!name){showToast("Please enter your name.");return}
-  user=name;
-  $("userName").textContent=name;
-  $("userAvatar").textContent=name.charAt(0).toUpperCase();
+
+function enterApp() {
+  const name = $("displayName").value.trim();
+  if (!name) {
+    showToast("Please enter your name.");
+    return;
+  }
+
+  user = name;
+  $("userName").textContent = name;
+  $("userAvatar").textContent = name.charAt(0).toUpperCase();
   $("loginPage").classList.add("hidden");
   $("homePage").classList.remove("hidden");
 }
-function logout(){
-  user="";conversations=[];activeId=null;
-  $("displayName").value="";
+
+function logout() {
+  user = "";
+  conversations = [];
+  activeId = null;
+
+  $("displayName").value = "";
   $("chatPage").classList.add("hidden");
   $("homePage").classList.add("hidden");
   $("loginPage").classList.remove("hidden");
 }
-function openChat(){
+
+function openChat() {
   $("homePage").classList.add("hidden");
   $("chatPage").classList.remove("hidden");
-  if(!activeId)newChat();
-  checkServer();
+
+  if (!activeId) newChat();
+
+  $("connectionLabel").textContent = "AI server ready";
 }
-function goHome(){
+
+function goHome() {
   $("chatPage").classList.add("hidden");
   $("homePage").classList.remove("hidden");
 }
-function toggleTheme(){document.body.classList.toggle("light")}
-function toggleSidebar(){$("sidebar").classList.toggle("open")}
 
-function newChat(){
-  const id=Date.now().toString();
-  conversations.unshift({id,title:"New conversation",messages:[]});
-  activeId=id;
-  renderHistory();renderMessages();
+function toggleTheme() {
+  document.body.classList.toggle("light");
+}
+
+function toggleSidebar() {
+  $("sidebar").classList.toggle("open");
+}
+
+function newChat() {
+  const id = Date.now().toString();
+
+  conversations.unshift({
+    id,
+    title: "New conversation",
+    messages: []
+  });
+
+  activeId = id;
+  renderHistory();
+  renderMessages();
+
   $("prompt").focus();
   $("sidebar").classList.remove("open");
 }
-function getActive(){return conversations.find(c=>c.id===activeId)}
-function usePrompt(text){$("prompt").value=text;resizePrompt($("prompt"));$("prompt").focus()}
-function handleEnter(e){
-  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}
+
+function getActive() {
+  return conversations.find(c => c.id === activeId);
 }
-function resizePrompt(el){
-  el.style.height="auto";
-  el.style.height=Math.min(el.scrollHeight,180)+"px";
+
+function usePrompt(text) {
+  $("prompt").value = text;
+  resizePrompt($("prompt"));
+  $("prompt").focus();
 }
-function renderHistory(){
-  const list=$("historyList");list.innerHTML="";
-  conversations.forEach(c=>{
-    const item=document.createElement("div");
-    item.className="history-item"+(c.id===activeId?" active":"");
-    item.innerHTML='<svg class="i"><use href="#code"/></svg>';
-    const label=document.createElement("span");
-    label.textContent=c.title;label.style.overflow="hidden";label.style.textOverflow="ellipsis";
-    item.appendChild(label);
-    item.onclick=()=>{activeId=c.id;renderHistory();renderMessages();$("sidebar").classList.remove("open")};
+
+function handleEnter(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function resizePrompt(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 180) + "px";
+}
+
+function renderHistory() {
+  const list = $("historyList");
+  list.innerHTML = "";
+
+  conversations.forEach(c => {
+    const item = document.createElement("div");
+    item.className =
+      "history-item" + (c.id === activeId ? " active" : "");
+
+    item.textContent = c.title;
+
+    item.onclick = () => {
+      activeId = c.id;
+      renderHistory();
+      renderMessages();
+      $("sidebar").classList.remove("open");
+    };
+
     list.appendChild(item);
   });
 }
-function escapeHTML(str){
-  return str.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function escapeHTML(str) {
+  return str.replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
 }
-function formatText(text){
-  let safe=escapeHTML(text);
-  safe=safe.replace(/```([\s\S]*?)```/g,(_,code)=>"<pre><code>"+code.trim()+"</code></pre>");
-  safe=safe.replace(/`([^`]+)`/g,"<code>$1</code>");
-  safe=safe.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>");
-  safe=safe.replace(/\n/g,"<br>");
+
+function formatText(text) {
+  let safe = escapeHTML(text);
+
+  safe = safe.replace(
+    /```([\s\S]*?)```/g,
+    (_, code) => "<pre><code>" + code.trim() + "</code></pre>"
+  );
+
+  safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+  safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  safe = safe.replace(/\n/g, "<br>");
+
   return safe;
 }
-function renderMessages(){
-  const c=getActive();const box=$("messages");box.innerHTML="";
-  $("welcome").classList.toggle("hidden",!!(c&&c.messages.length));
-  if(!c)return;
-  c.messages.forEach((m,index)=>{
-    const row=document.createElement("div");
-    row.className="message "+(m.role==="user"?"user":"");
-    const avatar=document.createElement("div");avatar.className="msg-avatar";
-    avatar.textContent=m.role==="user"?(user.charAt(0).toUpperCase()||"U"):"P";
-    const body=document.createElement("div");body.className="msg-body";
-    const name=document.createElement("div");name.className="msg-name";
-    name.textContent=m.role==="user"?user:"POKO";
-    const content=document.createElement("div");content.className="msg-content";
-    content.innerHTML=formatText(m.content);
-    body.append(name,content);
-    if(m.role==="assistant"){
-      const actions=document.createElement("div");actions.className="msg-actions";
-      const copy=document.createElement("button");copy.textContent="Copy response";
-      copy.onclick=()=>{navigator.clipboard?.writeText(m.content);showToast("Copied to clipboard.")};
-      actions.appendChild(copy);body.appendChild(actions);
+
+function renderMessages() {
+  const c = getActive();
+  const box = $("messages");
+  box.innerHTML = "";
+
+  $("welcome").classList.toggle(
+    "hidden",
+    !!(c && c.messages.length)
+  );
+
+  if (!c) return;
+
+  c.messages.forEach(m => {
+    const row = document.createElement("div");
+    row.className =
+      "message " + (m.role === "user" ? "user" : "");
+
+    const avatar = document.createElement("div");
+    avatar.className = "msg-avatar";
+    avatar.textContent =
+      m.role === "user"
+        ? (user.charAt(0).toUpperCase() || "U")
+        : "P";
+
+    const body = document.createElement("div");
+    body.className = "msg-body";
+
+    const name = document.createElement("div");
+    name.className = "msg-name";
+    name.textContent = m.role === "user" ? user : "POKO";
+
+    const content = document.createElement("div");
+    content.className = "msg-content";
+    content.innerHTML = formatText(m.content);
+
+    body.append(name, content);
+
+    if (m.role === "assistant") {
+      const actions = document.createElement("div");
+      actions.className = "msg-actions";
+
+      const copy = document.createElement("button");
+      copy.textContent = "Copy response";
+
+      copy.onclick = () => {
+        navigator.clipboard?.writeText(m.content);
+        showToast("Copied to clipboard.");
+      };
+
+      actions.appendChild(copy);
+      body.appendChild(actions);
     }
-    row.append(avatar,body);box.appendChild(row);
+
+    row.append(avatar, body);
+    box.appendChild(row);
   });
-  $("chatScroll").scrollTop=$("chatScroll").scrollHeight;
+
+  $("chatScroll").scrollTop = $("chatScroll").scrollHeight;
 }
-function addTyping(){
-  const row=document.createElement("div");row.className="message";row.id="typingRow";
-  row.innerHTML='<div class="msg-avatar">P</div><div class="msg-body"><div class="msg-name">POKO is thinking</div><div class="msg-content"><div class="typing"><i></i><i></i><i></i></div></div></div>';
+
+function addTyping() {
+  const row = document.createElement("div");
+  row.className = "message";
+  row.id = "typingRow";
+
+  row.innerHTML = `
+    <div class="msg-avatar">P</div>
+    <div class="msg-body">
+      <div class="msg-name">POKO is thinking</div>
+      <div class="msg-content">
+        <div class="typing"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  `;
+
   $("messages").appendChild(row);
-  $("chatScroll").scrollTop=$("chatScroll").scrollHeight;
+  $("chatScroll").scrollTop = $("chatScroll").scrollHeight;
 }
-async function sendMessage(){
-  if(busy)return;
-  const text=$("prompt").value.trim();
-  if(!text)return;
-  if(!API_URL.startsWith("https://")||API_URL.includes("YOUR-WORKER")){
-    showToast("Connect your deployed Worker URL first.");return;
-  }
-  if(!activeId)newChat();
-  const c=getActive();
-  c.messages.push({role:"user",content:text});
-  if(c.messages.length===1)c.title=text.slice(0,34)+(text.length>34?"…":"");
-  $("prompt").value="";resizePrompt($("prompt"));
-  renderHistory();renderMessages();
-  busy=true;$("sendBtn").disabled=true;addTyping();
 
-  try{
-    const response=await fetch(API_URL,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({messages:c.messages.map(m=>({role:m.role,content:m.content}))})
+async function sendMessage() {
+  if (busy) return;
+
+  const text = $("prompt").value.trim();
+  if (!text) return;
+
+  if (
+    !SUPABASE_PUBLISHABLE_KEY ||
+    SUPABASE_PUBLISHABLE_KEY.includes("তোমার_")
+  ) {
+    showToast("Supabase Publishable Key বসাও।");
+    return;
+  }
+
+  if (!activeId) newChat();
+
+  const c = getActive();
+
+  c.messages.push({
+    role: "user",
+    content: text
+  });
+
+  if (c.messages.length === 1) {
+    c.title = text.slice(0, 34) +
+      (text.length > 34 ? "…" : "");
+  }
+
+  $("prompt").value = "";
+  resizePrompt($("prompt"));
+
+  renderHistory();
+  renderMessages();
+
+  busy = true;
+  $("sendBtn").disabled = true;
+  addTyping();
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLISHABLE_KEY
+      },
+      body: JSON.stringify({
+        messages: c.messages.map(m => ({
+          role: m.role,
+          content: m.content
+        }))
+      })
     });
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"AI request failed.");
-    if(!data.reply)throw new Error("No response received.");
-    c.messages.push({role:"assistant",content:data.reply});
-  }catch(err){
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const details = data.details?.message;
+      throw new Error(
+        details || data.error || "AI request failed."
+      );
+    }
+
+    if (!data.reply) {
+      throw new Error("No AI response received.");
+    }
+
     c.messages.push({
-      role:"assistant",
-      content:"I couldn't connect to the AI service. "+(err.message||"Please check your server connection and try again.")
+      role: "assistant",
+      content: data.reply
     });
-  }finally{
+
+    $("connectionLabel").textContent = "AI connected";
+
+  } catch (err) {
+    c.messages.push({
+      role: "assistant",
+      content:
+        "I couldn't connect to POKO AI. " +
+        (err.message || "Please try again.")
+    });
+
+    $("connectionLabel").textContent = "Connection error";
+
+  } finally {
     $("typingRow")?.remove();
-    busy=false;$("sendBtn").disabled=false;
-    renderMessages();renderHistory();$("prompt").focus();
+
+    busy = false;
+    $("sendBtn").disabled = false;
+
+    renderMessages();
+    renderHistory();
+    $("prompt").focus();
   }
-}
-async function checkServer(){
-  const label=$("connectionLabel");
-  if(HEALTH_URL.includes("YOUR-WORKER")){
-    label.textContent="Server not connected";return;
-  }
-  try{
-    const r=await fetch(HEALTH_URL);
-    const d=await r.json();
-    label.textContent=d.aiConfigured?"Server connected":"Server online · AI setup needed";
-  }catch(e){label.textContent="Server unavailable"}
 }
 
-// Animated ambient particles
-(function(){
-  const canvas=$("ambient"),ctx=canvas.getContext("2d");
-  let w,h,particles=[];
-  function resize(){
-    w=canvas.width=innerWidth*devicePixelRatio;
-    h=canvas.height=innerHeight*devicePixelRatio;
-    canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";
-    particles=Array.from({length:65},()=>({
-      x:Math.random()*w,y:Math.random()*h,
-      r:Math.random()*1.7+.4,
-      vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,
-      hue:[85,155,265,315][Math.floor(Math.random()*4)]
+// Ambient animated particles
+(function () {
+  const canvas = $("ambient");
+  const ctx = canvas.getContext("2d");
+
+  let w, h, particles = [];
+
+  function resize() {
+    w = canvas.width = innerWidth * devicePixelRatio;
+    h = canvas.height = innerHeight * devicePixelRatio;
+
+    canvas.style.width = innerWidth + "px";
+    canvas.style.height = innerHeight + "px";
+
+    particles = Array.from({ length: 65 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.7 + .4,
+      vx: (Math.random() - .5) * .25,
+      vy: (Math.random() - .5) * .25,
+      hue: [85, 155, 265, 315][
+        Math.floor(Math.random() * 4)
+      ]
     }));
   }
-  function draw(){
-    ctx.clearRect(0,0,w,h);
-    particles.forEach(p=>{
-      p.x+=p.vx;p.y+=p.vy;
-      if(p.x<0||p.x>w)p.vx*=-1;
-      if(p.y<0||p.y>h)p.vy*=-1;
-      ctx.beginPath();ctx.arc(p.x,p.y,p.r*devicePixelRatio,0,Math.PI*2);
-      ctx.fillStyle=`hsla(${p.hue},100%,72%,.6)`;ctx.fill();
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(
+        p.x, p.y,
+        p.r * devicePixelRatio,
+        0, Math.PI * 2
+      );
+
+      ctx.fillStyle =
+        `hsla(${p.hue},100%,72%,.6)`;
+
+      ctx.fill();
     });
+
     requestAnimationFrame(draw);
   }
-  addEventListener("resize",resize);resize();draw();
+
+  addEventListener("resize", resize);
+  resize();
+  draw();
 })();
+
+    
+  
 </script>
 </body>
 </html>
