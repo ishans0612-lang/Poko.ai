@@ -1,686 +1,816 @@
 
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d0b">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b10">
 <title>POKO — Imagine. Create. Build.</title>
+
 <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
 :root{
- --bg:#080d0b;--panel:#101a16;--panel2:#14221c;
- --text:#f0f8f3;--muted:#899b91;--line:#ffffff13;
- --green:#64e6b2;--green2:#a5ffda;--shadow:#25d99b25;
+  --bg:#080b10;
+  --panel:#10151e;
+  --panel2:#151c27;
+  --text:#f4f7fb;
+  --muted:#8994a6;
+  --line:rgba(255,255,255,.09);
+  --green:#43f5a5;
+  --purple:#a879ff;
+  --pink:#ff63b8;
+  --glow:0 0 35px rgba(67,245,165,.22),0 0 75px rgba(168,121,255,.15);
 }
-[data-theme="light"]{
- --bg:#f3f7f4;--panel:#ffffff;--panel2:#eaf3ed;
- --text:#17251d;--muted:#74847a;--line:#14251d19;
- --green:#168c63;--green2:#42b98c;--shadow:#168c6320;
+body.light{
+  --bg:#f3f5fa;
+  --panel:#fff;
+  --panel2:#edf0f6;
+  --text:#141925;
+  --muted:#697386;
+  --line:rgba(20,25,37,.11);
+  --glow:0 0 30px rgba(67,190,145,.13);
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
 body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;
- min-height:100vh;overflow-x:hidden;transition:background .35s,color .35s;
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;overflow-x:hidden;
+  transition:background .35s,color .35s;
 }
 button,input,textarea{font:inherit}
-button{cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible{
- outline:2px solid var(--green);outline-offset:3px
+button{cursor:pointer;color:inherit}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+#app{min-height:100vh;position:relative;overflow:hidden}
+
+/* Ambient background */
+.ambient{
+  position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 15% 15%,rgba(67,245,165,.08),transparent 35%),
+    radial-gradient(ellipse at 85% 20%,rgba(168,121,255,.12),transparent 38%),
+    radial-gradient(ellipse at 55% 95%,rgba(255,99,184,.08),transparent 38%);
 }
-.hidden{display:none!important}
-svg{width:20px;height:20px;fill:none;stroke:currentColor;
- stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#background{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
-.glow{
- position:absolute;width:420px;height:420px;border-radius:50%;
- filter:blur(100px);opacity:.13;background:#13d995;
- animation:drift 14s ease-in-out infinite alternate;
+.ambient:after{
+  content:"";position:absolute;inset:0;opacity:.13;
+  background-image:radial-gradient(rgba(255,255,255,.45) .6px,transparent .6px);
+  background-size:26px 26px;
 }
-.glow.one{top:-220px;left:-100px}
-.glow.two{right:-230px;bottom:-180px;background:#458eab;animation-delay:-5s}
-@keyframes drift{to{transform:translate(90px,80px) scale(1.25)}}
-button{transition:transform .2s,background .2s,border-color .2s}
-button:active{transform:scale(.97)}
-.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:2px}
-.logo{
- width:38px;height:38px;border:1px solid #64e6b277;border-radius:13px;
- display:grid;place-items:center;color:var(--green);
- background:linear-gradient(145deg,#64e6b225,#64e6b205);
- box-shadow:0 0 24px var(--shadow)
+.wave-scene{position:fixed;inset:auto 0 0;width:100%;height:55vh;z-index:0;pointer-events:none;opacity:.95}
+.wave-scene svg{width:100%;height:100%;overflow:visible}
+.wave{
+  fill:none;stroke-width:2.5;stroke-linecap:round;
+  filter:url(#waveGlow);
+  stroke-dasharray:1600;
+  animation:waveFlow 12s linear infinite;
 }
-.logo svg{width:25px;height:25px}
+.wave.two{animation-duration:17s;animation-direction:reverse;opacity:.7}
+.wave.three{animation-duration:21s;opacity:.55}
+@keyframes waveFlow{to{stroke-dashoffset:-3200}}
+.orb-glow{
+  position:absolute;width:330px;height:330px;border-radius:50%;
+  background:conic-gradient(from 20deg,var(--green),var(--purple),var(--pink),var(--green));
+  filter:blur(85px);opacity:.22;animation:orbHue 9s linear infinite;
+}
+@keyframes orbHue{to{transform:rotate(360deg) scale(1.12)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+@keyframes pulse{0%,100%{opacity:.65;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@keyframes rotateBack{to{transform:rotate(-360deg)}}
+@keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes appear{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* Shared */
+.page{position:relative;z-index:2;min-height:100vh;display:none;animation:appear .5s ease}
+.page.active{display:flex}
+.brand{display:flex;align-items:center;gap:11px;font-family:'Space Grotesk',sans-serif;font-size:23px;font-weight:700;letter-spacing:-1px}
+.brand-mark{
+  width:39px;height:39px;border-radius:13px;display:grid;place-items:center;
+  color:#07110d;background:linear-gradient(135deg,var(--green),#a5ffd5);
+  box-shadow:0 0 25px rgba(67,245,165,.35);
+}
+.brand-mark svg{width:23px;height:23px;stroke-width:2.3}
+.brand span{color:var(--green)}
 .muted{color:var(--muted)}
-.eyebrow{font-size:11px;letter-spacing:2.5px;color:var(--green);font-weight:750}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2.5px;color:var(--green);font-weight:700}
+.gradient-text{
+  background:linear-gradient(100deg,var(--green),var(--purple),var(--pink),var(--green));
+  background-size:250% auto;color:transparent;background-clip:text;
+  animation:shimmer 7s linear infinite;
+}
+.glass{
+  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018));
+  border:1px solid var(--line);backdrop-filter:blur(22px);
+  box-shadow:0 20px 70px rgba(0,0,0,.17);
+}
+body.light .glass{background:rgba(255,255,255,.8)}
 .primary{
- border:0;border-radius:13px;padding:14px 20px;
- color:#062017;background:linear-gradient(110deg,#a4f8d5,#45d9a2);
- font-weight:800;box-shadow:0 8px 28px var(--shadow)
+  border:0;border-radius:13px;padding:13px 19px;font-weight:700;
+  color:#07110d;background:linear-gradient(110deg,var(--green),#a8ffd5);
+  box-shadow:0 0 25px rgba(67,245,165,.2);
+  transition:.25s;
 }
-.primary:hover{box-shadow:0 10px 38px #35dfa45a;transform:translateY(-2px)}
+.primary:hover{transform:translateY(-2px);box-shadow:0 0 35px rgba(67,245,165,.4)}
 .secondary{
- background:var(--panel2);border:1px solid var(--line);
- color:var(--text);border-radius:12px;padding:12px 16px
+  background:var(--panel2);border:1px solid var(--line);
+  border-radius:12px;padding:11px 15px;transition:.2s;
 }
+.secondary:hover{border-color:var(--green);color:var(--green)}
 .icon-btn{
- width:42px;height:42px;display:grid;place-items:center;
- border:1px solid var(--line);border-radius:13px;
- background:var(--panel);color:var(--text)
+  width:43px;height:43px;border:1px solid var(--line);
+  background:var(--panel);border-radius:13px;display:grid;place-items:center;
+  transition:.25s;
 }
-.icon-btn:hover{border-color:var(--green);color:var(--green)}
-.field{display:grid;gap:8px;margin:17px 0}
-.field label{font-size:12px;color:var(--muted);font-weight:650}
-.field input{
- width:100%;height:49px;border:1px solid var(--line);
- border-radius:12px;background:var(--bg);color:var(--text);
- padding:0 14px;outline:none
+.icon-btn:hover{border-color:var(--green);color:var(--green);box-shadow:var(--glow);transform:translateY(-2px)}
+.small-label{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+.field{
+  width:100%;padding:14px 15px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:12px;color:var(--text);outline:none;
+  transition:.2s;
 }
-.field input:focus{border-color:var(--green)}
-/* LOGIN */
-#loginPage{min-height:100vh;display:grid;place-items:center;padding:22px}
-.login-card{
- width:min(430px,100%);padding:38px;border:1px solid var(--line);
- border-radius:27px;background:color-mix(in srgb,var(--panel) 88%,transparent);
- backdrop-filter:blur(24px);box-shadow:0 25px 90px #0002;
- animation:rise .7s ease both
+.field:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(67,245,165,.09)}
+.field::placeholder{color:var(--muted)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+
+/* Login */
+#login{align-items:center;justify-content:center;padding:28px}
+.login-layout{
+  width:min(1050px,100%);min-height:620px;display:grid;
+  grid-template-columns:1.05fr .95fr;border-radius:28px;overflow:hidden;
 }
-.login-card h1{font-size:34px;letter-spacing:-1.5px;margin:32px 0 8px}
-.login-card .primary{width:100%;margin-top:10px}
-.login-foot{font-size:11px;color:var(--muted);text-align:center;margin-top:22px}
-@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-/* APP HEADER */
-.topbar{
- height:72px;position:sticky;top:0;z-index:10;
- display:flex;align-items:center;justify-content:space-between;
- padding:0 5%;border-bottom:1px solid var(--line);
- background:color-mix(in srgb,var(--bg) 82%,transparent);
- backdrop-filter:blur(20px)
+.login-art{
+  position:relative;display:flex;flex-direction:column;justify-content:space-between;
+  padding:40px;background:linear-gradient(145deg,rgba(67,245,165,.09),rgba(168,121,255,.1));
+  overflow:hidden;
 }
-.top-actions{display:flex;align-items:center;gap:10px}
-.user-pill{
- display:flex;align-items:center;gap:9px;border:1px solid var(--line);
- border-radius:30px;padding:6px 12px;background:var(--panel);
- font-size:12px
+.login-art h1{font:700 clamp(38px,5vw,62px)/1.08 'Space Grotesk';letter-spacing:-3px;margin-top:25px}
+.login-art p{color:var(--muted);max-width:330px;line-height:1.7;margin-top:18px}
+.login-form{padding:55px 48px;display:flex;flex-direction:column;justify-content:center}
+.login-form h2{font:700 32px 'Space Grotesk';margin:18px 0 8px}
+.form-group{margin-top:22px}
+.form-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:9px}
+.login-form .primary{width:100%;margin-top:25px}
+.form-note{font-size:11px;color:var(--muted);margin-top:15px;line-height:1.6}
+
+/* Orb */
+.orb-wrap{position:relative;width:290px;height:290px;margin:auto;display:grid;place-items:center;animation:float 6s ease-in-out infinite}
+.orb-halo{
+  position:absolute;inset:20px;border-radius:50%;
+  background:conic-gradient(var(--green),var(--purple),var(--pink),var(--green));
+  filter:blur(38px);opacity:.65;animation:rotate 10s linear infinite;
 }
-.avatar{
- width:29px;height:29px;border-radius:50%;display:grid;place-items:center;
- background:linear-gradient(135deg,#67e8b4,#237b60);color:#052116;font-weight:800
-}
-.page{min-height:calc(100vh - 72px)}
-/* HOME */
-#homePage{padding:35px 6% 70px}
-.home-layout{
- max-width:1100px;margin:auto;min-height:75vh;
- display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:35px
-}
-.home-copy h1{
- font-size:clamp(42px,6vw,72px);line-height:1.03;
- letter-spacing:-3px;margin:18px 0
-}
-.home-copy h1 em{font-style:normal;color:var(--green)}
-.home-copy p{color:var(--muted);max-width:430px;line-height:1.8}
-.home-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.home-note{margin-top:34px;font-size:11px;color:var(--muted)}
-/* ORB */
-.orb-stage{height:440px;display:grid;place-items:center;position:relative}
-.orb{
- width:250px;height:250px;position:relative;border-radius:50%;
- display:grid;place-items:center;animation:float 5s ease-in-out infinite;
-}
-.orb::before{
- content:"";position:absolute;inset:-65px;border-radius:50%;
- background:radial-gradient(circle,#43e4ad24,transparent 68%);
- filter:blur(8px);animation:pulse 4s infinite
-}
-.sphere{
- position:absolute;inset:22px;border-radius:50%;
- background:
- radial-gradient(circle at 35% 25%,#eafff5 0%,#a3ffdc 5%,#39dca0 17%,#087e5a 43%,#063d32 70%,#041c18 100%);
- box-shadow:inset -22px -28px 40px #001b15aa,
- inset 12px 12px 35px #d4fff777,0 0 55px #2ee6a65e,0 0 110px #27dca52b;
- overflow:hidden
-}
-.sphere::before,.sphere::after{
- content:"";position:absolute;inset:-20%;border-radius:45%;
- background:linear-gradient(120deg,transparent 25%,#e4fff455 42%,transparent 60%);
- animation:flow 7s linear infinite
-}
-.sphere::after{animation-duration:11s;animation-direction:reverse;opacity:.5}
-.orbit{
- position:absolute;inset:0;border:1px solid #70efbd77;border-radius:50%;
- transform:rotateX(68deg) rotateZ(-25deg);
- box-shadow:0 0 20px #39dfa42a;animation:spin 13s linear infinite
-}
-.orbit.two{inset:-22px;transform:rotateX(70deg) rotateZ(55deg);animation-duration:17s}
-.orbit.three{inset:8px;transform:rotateY(70deg) rotateZ(35deg);animation-duration:20s}
+.orb-ring{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+.orb-ring.r1{inset:4px;border-top-color:var(--green);border-right-color:var(--purple);animation:rotate 12s linear infinite}
+.orb-ring.r2{inset:20px;border-bottom-color:var(--pink);border-left-color:var(--green);animation:rotateBack 9s linear infinite}
+.orb-ring.r3{inset:38px;border-style:dashed;border-color:rgba(255,255,255,.22);animation:rotate 18s linear infinite}
 .orb-core{
- position:absolute;inset:0;display:grid;place-items:center;
- color:#effff8;text-shadow:0 0 20px #fff
+  width:155px;height:155px;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 35% 28%,#e0fff2 0%,#76ffc3 10%,#32bf9a 27%,#6b56ba 58%,#17132f 85%);
+  box-shadow:inset -15px -20px 35px rgba(0,0,0,.5),inset 8px 8px 24px rgba(255,255,255,.6),
+  0 0 35px rgba(67,245,165,.65),0 0 85px rgba(168,121,255,.55),0 0 130px rgba(255,99,184,.25);
+  animation:pulse 4s ease-in-out infinite;
 }
-.orb-core svg{width:42px;height:42px;stroke-width:1.1}
-@keyframes float{50%{transform:translateY(-15px)}}
-@keyframes spin{to{transform:rotateX(68deg) rotateZ(335deg)}}
-@keyframes pulse{50%{transform:scale(1.2);opacity:.55}}
-@keyframes flow{to{transform:rotate(360deg) translateX(12px)}}
-.home-orb-label{
- position:absolute;bottom:12px;font-size:10px;letter-spacing:3px;
- color:var(--muted)
+.orb-core:before{
+  content:"";position:absolute;inset:15px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.55);filter:blur(1px);
 }
-/* CHAT */
-#aiPage{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 72px)}
+.orb-core:after{
+  content:"";position:absolute;width:42px;height:22px;left:28px;top:25px;
+  border-radius:50%;background:rgba(255,255,255,.65);filter:blur(12px);transform:rotate(-35deg);
+}
+.orb-dot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 15px var(--green)}
+.orb-dot.d1{top:37px;right:42px}.orb-dot.d2{bottom:52px;left:24px;background:var(--pink);box-shadow:0 0 15px var(--pink)}
+.orb-dot.d3{bottom:28px;right:67px;background:var(--purple);box-shadow:0 0 15px var(--purple)}
+
+/* Home */
+#home{flex-direction:column}
+.topbar{
+  height:78px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);position:relative;z-index:5;
+  background:rgba(8,11,16,.32);backdrop-filter:blur(18px);
+}
+body.light .topbar{background:rgba(255,255,255,.5)}
+.top-actions{display:flex;align-items:center;gap:10px}
+.home-content{width:min(1150px,92%);margin:auto;padding:55px 0 65px}
+.hero{text-align:center;position:relative;padding:30px 0 20px}
+.hero .orb-wrap{width:320px;height:320px;margin:10px auto 25px}
+.hero h1{font:700 clamp(42px,7vw,76px)/1.04 'Space Grotesk';letter-spacing:-4px}
+.hero p{max-width:540px;margin:17px auto 25px;color:var(--muted);line-height:1.8}
+.hero-buttons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:65px}
+.feature-card{
+  padding:24px;border-radius:19px;transition:.3s;position:relative;overflow:hidden;
+}
+.feature-card:before{
+  content:"";position:absolute;width:130px;height:130px;right:-55px;top:-60px;
+  border-radius:50%;background:var(--accent);filter:blur(55px);opacity:.18;
+}
+.feature-card:hover{transform:translateY(-6px);border-color:rgba(67,245,165,.35);box-shadow:var(--glow)}
+.feature-icon{
+  width:49px;height:49px;border-radius:15px;display:grid;place-items:center;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);
+  margin-bottom:20px;
+}
+.feature-card h3{font:600 17px 'Space Grotesk';margin-bottom:8px}
+.feature-card p{font-size:13px;line-height:1.7;color:var(--muted)}
+
+/* Workspace */
+#workspace{height:100vh;min-height:600px}
+.workspace-shell{width:100%;display:flex;min-height:100vh}
 .sidebar{
- border-right:1px solid var(--line);padding:22px 15px;
- background:var(--panel);display:flex;flex-direction:column;gap:12px
+  width:255px;flex-shrink:0;padding:23px 17px;border-right:1px solid var(--line);
+  background:rgba(10,14,21,.8);backdrop-filter:blur(20px);
+  display:flex;flex-direction:column;gap:23px;z-index:4;
 }
-.side-label{font-size:10px;color:var(--muted);letter-spacing:2px;margin:20px 10px 5px}
-.side-btn{
- display:flex;align-items:center;gap:12px;width:100%;padding:12px;
- border:1px solid transparent;border-radius:12px;background:transparent;
- color:var(--muted);text-align:left;font-size:13px
+body.light .sidebar{background:rgba(255,255,255,.85)}
+.sidebar .brand{padding:0 8px}
+.nav-label{font-size:10px;letter-spacing:2px;color:var(--muted);padding:0 10px;margin-bottom:9px}
+.nav-btn{
+  display:flex;align-items:center;gap:12px;width:100%;padding:12px 13px;
+  border:1px solid transparent;border-radius:12px;background:transparent;
+  color:var(--muted);text-align:left;font-size:13px;transition:.2s;
 }
-.side-btn:hover,.side-btn.active{background:var(--panel2);color:var(--green);border-color:var(--line)}
-.side-bottom{margin-top:auto}
-.chat-area{min-width:0;display:flex;flex-direction:column;min-height:calc(100vh - 72px)}
-.chat-head{
- height:65px;padding:0 25px;border-bottom:1px solid var(--line);
- display:flex;align-items:center;justify-content:space-between
+.nav-btn svg{width:19px;height:19px}
+.nav-btn:hover,.nav-btn.selected{background:rgba(67,245,165,.08);color:var(--green);border-color:rgba(67,245,165,.13)}
+.sidebar-bottom{margin-top:auto}
+.profile-mini{display:flex;align-items:center;gap:11px;padding:13px;border-top:1px solid var(--line)}
+.avatar{
+  width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--purple));
+  display:grid;place-items:center;color:#07110d;font-weight:800;
 }
-.chat-head strong{font-size:14px}
-.status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:7px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-.messages{
- width:min(850px,100%);margin:auto;flex:1;padding:30px 24px;
- display:flex;flex-direction:column;gap:20px;overflow-y:auto
+.profile-mini strong{font-size:12px;display:block}
+.profile-mini small{font-size:10px;color:var(--muted)}
+.workspace-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.workspace-top{
+  height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;
+  justify-content:space-between;padding:0 28px;gap:12px;
 }
-.welcome{
- text-align:center;margin:auto;max-width:550px;padding:25px 0;
- animation:rise .6s ease
-}
-.mini-orb{
- width:92px;height:92px;margin:0 auto 25px;border-radius:50%;
- background:radial-gradient(circle at 35% 25%,#eafff5,#52e4ae 18%,#087e5a 60%,#041c18);
- box-shadow:0 0 50px #2ee6a64a,inset -12px -15px 20px #001b1599;
- animation:float 4s infinite
-}
-.welcome h2{font-size:30px;letter-spacing:-1px;margin:10px}
-.welcome p{font-size:13px;color:var(--muted);line-height:1.7}
-.message{display:flex;gap:12px;align-items:flex-start;animation:rise .25s ease}
-.message.user{justify-content:flex-end}
-.message .bubble{
- max-width:min(75%,650px);padding:13px 16px;border-radius:16px;
- background:var(--panel);border:1px solid var(--line);
- font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere
-}
-.message.user .bubble{background:var(--panel2);border-color:#57dca544}
-.msg-avatar{
- flex:0 0 30px;width:30px;height:30px;border-radius:10px;
- display:grid;place-items:center;background:#1a4c39;color:#9af5cf;font-size:11px;font-weight:800
-}
-.message.user .msg-avatar{background:#d1f6e5;color:#15553c}
-.composer-wrap{padding:15px 24px 22px}
+.workspace-top h2{font:600 17px 'Space Grotesk'}
+.workspace-body{flex:1;display:flex;flex-direction:column;min-height:0;padding:25px;max-width:1100px;width:100%;margin:0 auto}
+.chat-intro{text-align:center;margin:auto auto 20px;max-width:540px}
+.chat-intro .orb-wrap{width:180px;height:180px;margin:0 auto 12px}
+.chat-intro .orb-core{width:94px;height:94px}
+.chat-intro .orb-ring.r1{inset:15px}.chat-intro .orb-ring.r2{inset:27px}.chat-intro .orb-ring.r3{inset:39px}
+.chat-intro h2{font:700 27px 'Space Grotesk';margin-bottom:8px}
+.chat-intro p{font-size:13px;color:var(--muted);line-height:1.7}
+.chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:17px;padding:10px 2px 20px}
+.message{display:flex;gap:11px;max-width:85%;animation:appear .3s ease}
+.message.user{align-self:flex-end;flex-direction:row-reverse}
+.message .msg-avatar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;background:var(--panel2);color:var(--green);border:1px solid var(--line)}
+.message.user .msg-avatar{background:rgba(67,245,165,.15);color:var(--green)}
+.msg-bubble{padding:13px 16px;border:1px solid var(--line);border-radius:4px 16px 16px 16px;background:var(--panel);font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user .msg-bubble{border-radius:16px 4px 16px 16px;background:rgba(67,245,165,.1)}
+.typing{color:var(--muted);font-size:12px;padding:8px 0}
+.composer-wrap{padding-top:14px}
 .composer{
- width:min(850px,100%);margin:auto;display:flex;align-items:center;gap:10px;
- padding:9px;border:1px solid var(--line);border-radius:19px;
- background:var(--panel);box-shadow:0 10px 40px #0001
+  display:flex;align-items:flex-end;gap:10px;padding:10px;
+  border:1px solid var(--line);border-radius:18px;background:var(--panel);
+  box-shadow:0 10px 45px rgba(0,0,0,.15);
 }
 .composer textarea{
- flex:1;resize:none;max-height:130px;min-height:42px;padding:11px 5px;
- background:transparent;border:0;outline:none;color:var(--text);font-size:14px
+  flex:1;min-height:28px;max-height:130px;resize:none;border:0;outline:0;
+  background:transparent;color:var(--text);padding:8px;font-size:13px;line-height:1.5;
 }
 .composer textarea::placeholder{color:var(--muted)}
-.send-btn{
- width:43px;height:43px;border:0;border-radius:13px;
- display:grid;place-items:center;color:#062017;background:var(--green)
+.send-btn{width:42px;height:42px;border:0;border-radius:13px;background:var(--green);color:#07110d;display:grid;place-items:center;transition:.2s}
+.send-btn:hover{transform:scale(1.06);box-shadow:0 0 20px rgba(67,245,165,.4)}
+.send-btn svg{width:19px;height:19px;stroke-width:2.5}
+.composer-note{text-align:center;color:var(--muted);font-size:10px;margin-top:10px}
+
+/* Settings */
+.settings-float{
+  position:fixed;right:22px;bottom:22px;z-index:30;width:54px;height:54px;
+  border-radius:18px;border:1px solid rgba(67,245,165,.35);
+  color:var(--green);background:rgba(15,23,29,.9);display:grid;place-items:center;
+  box-shadow:0 0 25px rgba(67,245,165,.2);backdrop-filter:blur(15px);transition:.25s;
 }
-.composer-note{text-align:center;font-size:10px;color:var(--muted);margin-top:10px}
-/* API PANEL */
-.api-open{
- position:fixed;right:17px;top:48%;z-index:20;
- width:43px;height:43px;border-radius:15px;
- background:var(--panel2);color:var(--green);
- border:1px solid #58dba666;box-shadow:0 0 25px var(--shadow);
- display:grid;place-items:center
+.settings-float:hover{transform:rotate(35deg) scale(1.08);box-shadow:0 0 35px rgba(67,245,165,.4)}
+.settings-float svg{width:23px;height:23px}
+.modal-backdrop{
+  position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);
+  backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:18px;
 }
-.api-open:hover{transform:scale(1.1) rotate(20deg)}
-.modal{
- display:none;position:fixed;inset:0;z-index:50;
- background:#0009;backdrop-filter:blur(10px);
- align-items:center;justify-content:center;padding:18px
+.modal-backdrop.open{display:flex;animation:appear .2s ease}
+.settings-modal{
+  width:min(470px,100%);padding:27px;border-radius:22px;background:var(--panel);
+  border:1px solid var(--line);box-shadow:0 25px 90px rgba(0,0,0,.45);
 }
-.modal.open{display:flex;animation:fade .2s}
-.api-card{
- width:min(440px,100%);max-height:90vh;overflow:auto;
- padding:27px;border-radius:23px;border:1px solid #65e7b355;
- background:var(--panel);box-shadow:0 25px 90px #0008;
- animation:rise .3s ease
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.modal-head h2{font:700 23px 'Space Grotesk'}
+.settings-modal>p{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:18px}
+.settings-modal .form-group{margin-top:15px}
+.settings-modal label{display:block;font-size:11px;color:var(--muted);margin-bottom:8px}
+.modal-actions{display:flex;gap:10px;margin-top:22px}
+.modal-actions button{flex:1}
+.warning{
+  display:flex;gap:10px;padding:12px;margin-top:17px;border-radius:12px;
+  background:rgba(255,190,80,.08);border:1px solid rgba(255,190,80,.2);
+  color:#e9bc78;font-size:11px;line-height:1.6;
 }
-.api-title{display:flex;justify-content:space-between;align-items:center}
-.api-title h2{font-size:22px;margin:0}
-.api-card .field{margin:13px 0}
-.api-card .field input{height:45px}
-.api-status{
- padding:12px;border-radius:11px;background:var(--panel2);
- font-size:12px;color:var(--muted);margin:16px 0
+#toast{
+  position:fixed;z-index:80;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);
+  padding:12px 17px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);
+  font-size:12px;opacity:0;pointer-events:none;transition:.25s;
 }
-.api-status.ok{color:var(--green);border:1px solid #50dca455}
-.api-card .primary,.api-card .secondary{width:100%;margin-top:8px}
-.api-help{font-size:11px;line-height:1.6;color:var(--muted);margin-top:15px}
-.toast{
- position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
- opacity:0;pointer-events:none;z-index:100;
- background:var(--panel2);border:1px solid var(--line);
- padding:12px 18px;border-radius:12px;font-size:12px;transition:.3s
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+
+/* Responsive */
+@media(max-width:800px){
+  .login-layout{grid-template-columns:1fr;max-width:480px}
+  .login-art{min-height:310px;padding:27px}
+  .login-art .orb-wrap{width:170px;height:170px;position:absolute;right:-10px;bottom:-25px;opacity:.8}
+  .login-art .orb-core{width:85px;height:85px}
+  .login-art .orb-ring.r1{inset:5px}.login-art .orb-ring.r2{inset:17px}.login-art .orb-ring.r3{inset:29px}
+  .login-art h1{font-size:37px;max-width:270px}
+  .login-form{padding:32px 27px}
+  .feature-grid{grid-template-columns:1fr;max-width:500px;margin:35px auto 0}
+  .hero .orb-wrap{width:245px;height:245px}
+  .hero h1{letter-spacing:-2px}
+  .sidebar{width:75px;padding:18px 10px;align-items:center}
+  .sidebar .brand{padding:0}
+  .sidebar .brand>span,.sidebar .nav-label,.nav-btn span,.profile-mini .profile-info,.sidebar .new-label{display:none}
+  .nav-btn{justify-content:center;padding:13px 0}
+  .nav-btn svg{width:21px;height:21px}
+  .profile-mini{padding:10px 0;justify-content:center}
+  .workspace-top{padding:0 15px}
+  .workspace-body{padding:15px}
 }
-.toast.show{opacity:1;transform:translate(-50%,0)}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-@media(max-width:760px){
- .home-layout{grid-template-columns:1fr;text-align:center;gap:0;padding-top:35px}
- .home-copy p{margin:auto}.home-buttons{justify-content:center}
- .orb-stage{height:320px;grid-row:1}
- .orb{transform:scale(.82)}
- #aiPage{grid-template-columns:1fr}
- .sidebar{
-  border-right:0;border-bottom:1px solid var(--line);
-  flex-direction:row;overflow-x:auto;padding:8px;gap:5px
- }
- .sidebar .side-label,.sidebar .side-bottom{display:none}
- .side-btn{width:auto;white-space:nowrap;padding:10px;font-size:11px}
- .chat-area{min-height:calc(100vh - 145px)}
- .chat-head{padding:0 15px}
- .messages{padding:20px 13px}
- .composer-wrap{padding:12px}
- .topbar{padding:0 15px}
- .uname{max-width:85px;overflow:hidden;text-overflow:ellipsis}
- .api-open{right:10px;top:auto;bottom:100px}
+@media(max-width:480px){
+  #login{padding:12px}
+  .login-art{min-height:270px}
+  .login-form{padding:27px 20px}
+  .topbar{padding:0 17px}
+  .brand{font-size:20px}
+  .home-content{padding-top:28px}
+  .hero .orb-wrap{width:220px;height:220px}
+  .hero h1{font-size:43px}
+  .workspace-top{height:62px}
+  .workspace-body{padding:12px}
+  .sidebar{width:61px;padding:15px 7px}
+  .message{max-width:95%}
+  .settings-float{right:14px;bottom:14px;width:49px;height:49px}
 }
-@media(max-width:420px){
- .login-card{padding:26px}
- .home-copy h1{font-size:45px}
- .topbar{height:64px}
- .brand{font-size:13px}
- .user-pill{padding:5px 8px}
- .icon-btn{width:38px;height:38px}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
 </style>
 </head>
+
 <body>
-<div id="background">
- <div class="glow one"></div><div class="glow two"></div>
+<!-- Custom SVG icon library -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z" transform="translate(-1 -1)"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-5 4 5 4m8-8 5 4-5 4m-3-10-2 12"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 0-5.8 1.1A3.5 3.5 0 0 0 4 11a3.5 3.5 0 0 0 2.2 6.1A3 3 0 0 0 12 19V4Zm0 0a3 3 0 0 1 5.8 1.1A3.5 3.5 0 0 1 20 11a3.5 3.5 0 0 1-2.2 6.1A3 3 0 0 1 12 19V4Z"/><path d="M8 8h2m4 0h2M8 13h2m4 0h2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="m15 4 5 5L8 21l-5-5L15 4Z"/><path d="m13 6 5 5M5 3v3m-2-1h4m12 10v3m-2-1h4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></symbol>
+</svg>
+
+<div id="app">
+  <div class="ambient"></div>
+  <div class="wave-scene" aria-hidden="true">
+    <svg viewBox="0 0 1440 600" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="waveGradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#43f5a5"/>
+          <stop offset="48%" stop-color="#a879ff"/>
+          <stop offset="100%" stop-color="#ff63b8"/>
+        </linearGradient>
+        <filter id="waveGlow"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path class="wave" stroke="url(#waveGradient)" d="M-100 350 C160 180 260 540 520 360 S850 170 1100 350 S1360 490 1540 280"/>
+      <path class="wave two" stroke="url(#waveGradient)" d="M-100 410 C160 250 280 570 540 390 S870 230 1120 400 S1360 520 1540 340"/>
+      <path class="wave three" stroke="url(#waveGradient)" d="M-100 470 C150 310 320 590 580 440 S900 300 1140 450 S1380 570 1540 400"/>
+    </svg>
+  </div>
+
+  <!-- LOGIN PAGE -->
+  <section id="login" class="page active">
+    <div class="login-layout glass">
+      <div class="login-art">
+        <div>
+          <div class="brand">
+            <div class="brand-mark"><svg><use href="#i-spark"/></svg></div>
+            POKO<span>.</span>
+          </div>
+          <div class="eyebrow" style="margin-top:45px">Your creative universe</div>
+          <h1>Ideas become <span class="gradient-text">reality.</span></h1>
+          <p>A fresh space to think, explore and create with AI.</p>
+        </div>
+        <div class="orb-wrap" style="width:180px;height:180px;margin:0;position:absolute;right:20px;bottom:5px;opacity:.9">
+          <div class="orb-halo"></div><div class="orb-ring r1"></div><div class="orb-ring r2"></div>
+          <div class="orb-ring r3"></div><div class="orb-core" style="width:95px;height:95px"></div>
+        </div>
+        <div class="small-label">IMAGINE. CREATE. BUILD.</div>
+      </div>
+      <div class="login-form">
+        <div class="eyebrow">Welcome to POKO</div>
+        <h2>Let's get started.</h2>
+        <p class="muted" style="font-size:13px;line-height:1.7">Enter your details to open your creative workspace.</p>
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="userName">YOUR NAME</label>
+            <input class="field" id="userName" placeholder="Enter your name" required maxlength="40">
+          </div>
+          <div class="form-group">
+            <label for="userEmail">EMAIL ADDRESS</label>
+            <input class="field" id="userEmail" type="email" placeholder="you@example.com" required maxlength="100">
+          </div>
+          <button class="primary" type="submit">Enter POKO <span class="icon" style="vertical-align:middle;margin-left:8px"><svg><use href="#i-arrow"/></svg></span></button>
+        </form>
+        <p class="form-note">Demo sign-in only. This page does not create a secure account or verify your email.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOME PAGE -->
+  <section id="home" class="page">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark"><svg><use href="#i-spark"/></svg></div>POKO<span>.</span></div>
+      <div class="top-actions">
+        <button class="icon-btn theme-btn" aria-label="Toggle theme"><svg><use href="#i-moon"/></svg></button>
+        <button class="icon-btn" id="homeSettings" aria-label="API settings"><svg><use href="#i-settings"/></svg></button>
+        <button class="icon-btn" id="logoutHome" aria-label="Log out"><svg><use href="#i-user"/></svg></button>
+      </div>
+    </header>
+    <main class="home-content">
+      <div class="hero">
+        <div class="orb-wrap">
+          <div class="orb-halo"></div>
+          <div class="orb-ring r1"></div><div class="orb-ring r2"></div><div class="orb-ring r3"></div>
+          <div class="orb-core"></div>
+          <i class="orb-dot d1"></i><i class="orb-dot d2"></i><i class="orb-dot d3"></i>
+        </div>
+        <div class="eyebrow">Your AI creative space</div>
+        <h1>Imagine. <span class="gradient-text">Create. Build.</span></h1>
+        <p>Meet POKO — your space to explore ideas, ask questions and turn your imagination into something real.</p>
+        <div class="hero-buttons">
+          <button class="primary" id="startAI">Open AI Workspace <span class="icon" style="vertical-align:middle;margin-left:8px"><svg><use href="#i-arrow"/></svg></span></button>
+          <button class="secondary" id="homeTheme"><span class="icon" style="vertical-align:middle;margin-right:7px"><svg><use href="#i-sun"/></svg></span>Change appearance</button>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card glass" style="--accent:#43f5a5">
+          <div class="feature-icon"><svg><use href="#i-brain"/></svg></div>
+          <h3>Think with AI</h3>
+          <p>Explore ideas, get explanations and work through your questions.</p>
+        </article>
+        <article class="feature-card glass" style="--accent:#a879ff">
+          <div class="feature-icon"><svg><use href="#i-wand"/></svg></div>
+          <h3>Create something new</h3>
+          <p>Shape your thoughts into plans, concepts and creative work.</p>
+        </article>
+        <article class="feature-card glass" style="--accent:#ff63b8">
+          <div class="feature-icon"><svg><use href="#i-code"/></svg></div>
+          <h3>Build with ideas</h3>
+          <p>Discuss code, learn new concepts and develop your projects.</p>
+        </article>
+      </div>
+    </main>
+  </section>
+
+  <!-- AI WORKSPACE -->
+  <section id="workspace" class="page">
+    <div class="workspace-shell">
+      <aside class="sidebar">
+        <div class="brand"><div class="brand-mark"><svg><use href="#i-spark"/></svg></div><span>POKO.</span></div>
+        <div>
+          <div class="nav-label">WORKSPACE</div>
+          <button class="nav-btn selected" id="navChat"><svg><use href="#i-chat"/></svg><span>AI Chat</span></button>
+          <button class="nav-btn" id="newChat"><svg><use href="#i-plus"/></svg><span>New conversation</span></button>
+        </div>
+        <div>
+          <div class="nav-label">PREFERENCES</div>
+          <button class="nav-btn" id="navHome"><svg><use href="#i-home"/></svg><span>Home</span></button>
+          <button class="nav-btn" id="navTheme"><svg><use href="#i-moon"/></svg><span>Appearance</span></button>
+          <button class="nav-btn" id="navSettings"><svg><use href="#i-settings"/></svg><span>API settings</span></button>
+        </div>
+        <div class="sidebar-bottom">
+          <button class="nav-btn" id="logoutWork"><svg><use href="#i-user"/></svg><span>Log out</span></button>
+          <div class="profile-mini">
+            <div class="avatar" id="userAvatar">P</div>
+            <div class="profile-info"><strong id="profileName">Guest</strong><small>POKO workspace</small></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="workspace-main">
+        <header class="workspace-top">
+          <div>
+            <div class="small-label">POKO / WORKSPACE</div>
+            <h2>AI Conversation</h2>
+          </div>
+          <div class="top-actions">
+            <button class="icon-btn theme-btn" aria-label="Toggle theme"><svg><use href="#i-moon"/></svg></button>
+            <button class="icon-btn" id="workSettings" aria-label="API settings"><svg><use href="#i-settings"/></svg></button>
+          </div>
+        </header>
+
+        <div class="workspace-body">
+          <div class="chat-intro" id="chatIntro">
+            <div class="orb-wrap">
+              <div class="orb-halo"></div><div class="orb-ring r1"></div><div class="orb-ring r2"></div>
+              <div class="orb-ring r3"></div><div class="orb-core"></div>
+            </div>
+            <div class="eyebrow">POKO AI</div>
+            <h2>What are we creating today?</h2>
+            <p>Ask a question, explore an idea or start a new conversation.</p>
+          </div>
+
+          <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+          <div class="composer-wrap">
+            <form class="composer" id="chatForm">
+              <textarea id="chatInput" rows="1" placeholder="Message POKO..." aria-label="Message POKO"></textarea>
+              <button class="send-btn" type="submit" aria-label="Send message"><svg><use href="#i-send"/></svg></button>
+            </form>
+            <div class="composer-note">POKO can make mistakes. Check important information.</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- Floating settings button -->
+  <button class="settings-float" id="floatingSettings" aria-label="Open API settings" title="API Settings">
+    <svg><use href="#i-settings"/></svg>
+  </button>
+
+  <!-- API SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsBackdrop">
+    <div class="settings-modal">
+      <div class="modal-head">
+        <h2><span class="gradient-text">API Connection</span></h2>
+        <button class="icon-btn" id="closeSettings" aria-label="Close settings"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <p>Connect an OpenAI-compatible chat API to use your own AI provider with POKO.</p>
+
+      <div class="form-group">
+        <label for="apiUrl">API BASE URL</label>
+        <input class="field" id="apiUrl" placeholder="https://api.example.com/v1">
+      </div>
+      <div class="form-group">
+        <label for="apiKey">API KEY</label>
+        <input class="field" id="apiKey" type="password" placeholder="Paste your API key">
+      </div>
+      <div class="form-group">
+        <label for="apiModel">MODEL NAME</label>
+        <input class="field" id="apiModel" placeholder="Example: gpt-4o-mini">
+      </div>
+
+      <div class="warning">
+        <svg style="width:18px;height:18px;flex-shrink:0"><use href="#i-shield"/></svg>
+        <span>Prototype warning: this browser-only app stores the key on this device. It is not secure for public deployment. Never put a private API key in a public website. A backend proxy is needed for a production app.</span>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary" id="disconnectApi">Disconnect</button>
+        <button class="primary" id="saveApi">Save settings</button>
+      </div>
+      <p id="apiStatus" style="margin:13px 0 0;font-size:11px;color:var(--muted)">No API connection configured. Demo mode is available.</p>
+    </div>
+  </div>
+
+  <div id="toast"></div>
 </div>
-
-<!-- LOGIN PAGE -->
-<section id="loginPage">
- <form class="login-card" id="loginForm">
-  <div class="brand">
-   <div class="logo"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M17 33V15h9a6 6 0 0 1 0 12h-9"/></svg></div>
-   <span>POKO</span>
-  </div>
-  <div class="eyebrow" style="margin-top:35px">YOUR CREATIVE AI SPACE</div>
-  <h1>Welcome<br>to <span style="color:var(--green)">POKO.</span></h1>
-  <p class="muted" style="font-size:13px;line-height:1.7">A new space to imagine, create and build.</p>
-  <div class="field">
-   <label for="loginName">YOUR NAME</label>
-   <input id="loginName" placeholder="Enter your name" maxlength="30" required>
-  </div>
-  <div class="field">
-   <label for="loginPassword">PASSWORD</label>
-   <input id="loginPassword" type="password" placeholder="Demo password" required>
-  </div>
-  <button class="primary" type="submit">Enter POKO →</button>
-  <div class="login-foot">DEMO LOGIN · NO ACCOUNT SERVER REQUIRED</div>
- </form>
-</section>
-
-<!-- SHARED HEADER -->
-<header class="topbar hidden" id="topbar">
- <div class="brand">
-  <div class="logo"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M17 33V15h9a6 6 0 0 1 0 12h-9"/></svg></div>
-  <span>POKO</span>
- </div>
- <div class="top-actions">
-  <button class="icon-btn" id="themeBtn" aria-label="Change theme">
-   <svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg>
-  </button>
-  <div class="user-pill"><span class="avatar" id="avatar">P</span><span class="uname" id="userName">User</span></div>
-  <button class="icon-btn" id="logoutBtn" aria-label="Log out">
-   <svg viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-4 4-4-4-4m4 4H9"/></svg>
-  </button>
- </div>
-</header>
-
-<!-- HOME PAGE -->
-<main id="homePage" class="page hidden">
- <div class="home-layout">
-  <div class="home-copy">
-   <div class="eyebrow">WELCOME TO YOUR AI SPACE</div>
-   <h1>Imagine.<br><em>Create.</em><br>Build.</h1>
-   <p id="homeGreeting">Your ideas deserve a place to grow. Start a conversation with POKO and explore what's possible.</p>
-   <div class="home-buttons">
-    <button class="primary" id="startChat">Start chatting ↗</button>
-    <button class="secondary" id="homeSettings">API Settings</button>
-   </div>
-   <div class="home-note">A CREATIVE SPACE POWERED BY YOUR IDEAS.</div>
-  </div>
-  <div class="orb-stage">
-   <div class="orb">
-    <div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div>
-    <div class="sphere"></div>
-    <div class="orb-core"><svg viewBox="0 0 24 24"><path d="m12 2 1.7 7.3L21 12l-7.3 1.7L12 21l-1.7-7.3L3 12l7.3-2.7z"/></svg></div>
-   </div>
-   <div class="home-orb-label">POKO INTELLIGENCE</div>
-  </div>
- </div>
-</main>
-
-<!-- MAIN AI PAGE -->
-<main id="aiPage" class="page hidden">
- <aside class="sidebar">
-  <button class="side-btn active" id="newChat">
-   <svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>New Chat
-  </button>
-  <button class="side-btn" id="backHome">
-   <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-8h6v8"/></svg>Home
-  </button>
-  <div class="side-label">WORKSPACE</div>
-  <button class="side-btn" id="historyBtn">
-   <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg>Chat History
-  </button>
-  <button class="side-btn" id="sideSettings">
-   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.8-.7a8 8 0 0 1-1.5.9l-.3 1.9h-3l-.3-1.9a8 8 0 0 1-1.5-.9l-1.8.7-1.5-2.6L7.6 15a8 8 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.8.7a8 8 0 0 1 1.5-.9l.3-1.9h3l.3 1.9a8 8 0 0 1 1.5.9l1.8-.7 1.5 2.6-1.4 1.1a8 8 0 0 1-.1 1.8z"/></svg>API Settings
-  </button>
-  <div class="side-bottom">
-   <div class="side-label">POKO</div>
-   <div class="muted" style="font-size:10px;padding:10px">Imagine. Create. Build.</div>
-  </div>
- </aside>
-
- <section class="chat-area">
-  <div class="chat-head">
-   <strong>POKO AI Workspace</strong>
-   <span class="status"><span class="dot"></span><span id="chatStatus">Demo Mode</span></span>
-  </div>
-  <div class="messages" id="messages">
-   <div class="welcome" id="welcome">
-    <div class="mini-orb"></div>
-    <div class="eyebrow">YOUR AI ASSISTANT</div>
-    <h2>Hello, <span id="welcomeName" style="color:var(--green)">Creator</span>.</h2>
-    <p>What would you like to explore today?<br>Start with an idea, a question or a thought.</p>
-   </div>
-  </div>
-  <div class="composer-wrap">
-   <form class="composer" id="chatForm">
-    <textarea id="messageInput" rows="1" placeholder="Message POKO..." aria-label="Message POKO"></textarea>
-    <button class="send-btn" type="submit" aria-label="Send message">
-     <svg viewBox="0 0 24 24"><path d="m4 4 17 8-17 8 3-8zM7 12h14"/></svg>
-    </button>
-   </form>
-   <div class="composer-note">POKO can make mistakes. Check important information.</div>
-  </div>
- </section>
-</main>
-
-<!-- SMALL API BUTTON -->
-<button class="api-open hidden" id="apiOpen" title="API Settings" aria-label="API Settings">
- <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.1h-2.4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H6.7v-2.4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6v-.1h2.4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1V14h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg>
-</button>
-
-<!-- API SETTINGS MODAL -->
-<div class="modal" id="apiModal">
- <div class="api-card">
-  <div class="api-title">
-   <div><div class="eyebrow">POKO CONFIGURATION</div><h2>AI Connection</h2></div>
-   <button class="icon-btn" id="closeApi" aria-label="Close">×</button>
-  </div>
-  <p class="muted" style="font-size:12px;line-height:1.6">Connect an OpenAI-compatible API provider.</p>
-  <div class="field">
-   <label for="apiUrl">API BASE URL OR FULL ENDPOINT</label>
-   <input id="apiUrl" type="url" placeholder="https://api.example.com/v1">
-  </div>
-  <div class="field">
-   <label for="apiKey">API KEY</label>
-   <input id="apiKey" type="password" placeholder="Paste your API key">
-  </div>
-  <div class="field">
-   <label for="apiModel">MODEL ID</label>
-   <input id="apiModel" placeholder="Enter model ID">
-  </div>
-  <div class="api-status" id="apiStatus">● Demo Mode — API not connected</div>
-  <button class="primary" id="connectApi">Save & Connect</button>
-  <button class="secondary" id="disconnectApi">Disconnect API</button>
-  <div class="api-help">
-   Settings are kept in this browser session only. This prototype sends your key directly from the browser to your selected provider. Do not use a private production key in a public website. A secure server-side proxy is needed before public launch.
-  </div>
- </div>
-</div>
-<div class="toast" id="toast" role="status"></div>
 
 <script>
-(() => {
- "use strict";
- const $ = id => document.getElementById(id);
- const pages = ["loginPage","homePage","aiPage"];
- let currentUser = "";
- let api = {url:"",key:"",model:""};
- let history = [];
- let busy = false;
+const $ = (id) => document.getElementById(id);
+const pages = ["login","home","workspace"];
+let user = {name:"Guest",email:""};
+let history = [];
+let busy = false;
 
- function showPage(id){
-  pages.forEach(p => $(p).classList.toggle("hidden",p!==id));
-  $("topbar").classList.toggle("hidden",id==="loginPage");
-  $("apiOpen").classList.toggle("hidden",id==="loginPage");
- }
- function toast(message){
-  $("toast").textContent=message;
-  $("toast").classList.add("show");
+function showPage(id){
+  pages.forEach(p => $(p).classList.toggle("active",p===id));
+  $("floatingSettings").style.display = id==="login" ? "none" : "grid";
+}
+function toast(message){
+  const el=$("toast");
+  el.textContent=message;
+  el.classList.add("show");
   clearTimeout(toast.timer);
-  toast.timer=setTimeout(()=>$("toast").classList.remove("show"),2600);
- }
- function setTheme(theme){
-  document.documentElement.dataset.theme=theme;
-  try{sessionStorage.setItem("poko-theme",theme)}catch(e){}
-  $("themeIcon").innerHTML=theme==="dark"
-   ?'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>'
-   :'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>';
- }
- try{
-  const savedTheme=sessionStorage.getItem("poko-theme");
-  if(savedTheme==="light"||savedTheme==="dark")setTheme(savedTheme);
- }catch(e){}
+  toast.timer=setTimeout(()=>el.classList.remove("show"),2600);
+}
+function updateProfile(){
+  $("profileName").textContent=user.name;
+  $("userAvatar").textContent=(user.name.trim()[0]||"P").toUpperCase();
+}
+function enterHome(){
+  showPage("home");
+  updateProfile();
+}
+function enterWorkspace(){
+  showPage("workspace");
+  updateProfile();
+  $("chatInput").focus();
+}
+function toggleTheme(){
+  document.body.classList.toggle("light");
+  const light=document.body.classList.contains("light");
+  localStorage.setItem("poko_theme",light?"light":"dark");
+  document.querySelectorAll(".theme-btn").forEach(b=>{
+    b.innerHTML=light?'<svg><use href="#i-sun"/></svg>':'<svg><use href="#i-moon"/></svg>';
+  });
+}
+if(localStorage.getItem("poko_theme")==="light"){
+  document.body.classList.add("light");
+}
+document.querySelectorAll(".theme-btn").forEach(b=>b.addEventListener("click",toggleTheme));
+$("homeTheme").addEventListener("click",toggleTheme);
+$("navTheme").addEventListener("click",toggleTheme);
 
- $("themeBtn").onclick=()=>{
-  setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
- };
- $("loginForm").addEventListener("submit",e=>{
+$("loginForm").addEventListener("submit",e=>{
   e.preventDefault();
-  const name=$("loginName").value.trim();
-  const password=$("loginPassword").value;
-  if(!name||!password){toast("Enter your name and password.");return}
-  currentUser=name;
-  $("userName").textContent=name;
-  $("avatar").textContent=name.charAt(0).toUpperCase();
-  $("homeGreeting").textContent="Welcome, "+name+". Your ideas deserve a place to grow. Start a conversation with POKO.";
-  $("welcomeName").textContent=name;
-  showPage("homePage");
- });
- $("logoutBtn").onclick=()=>{
-  currentUser="";
-  $("loginPassword").value="";
-  showPage("loginPage");
- };
- $("startChat").onclick=()=>showPage("aiPage");
- $("backHome").onclick=()=>showPage("homePage");
- $("homeSettings").onclick=openApi;
- $("apiOpen").onclick=openApi;
- $("sideSettings").onclick=openApi;
- $("newChat").onclick=clearChat;
- $("historyBtn").onclick=()=>{
-  if(history.length===0){toast("No chats in this session yet.");return}
-  toast("This session has "+history.length+" messages.");
- };
- function openApi(){
-  $("apiModal").classList.add("open");
-  $("apiUrl").value=api.url;
-  $("apiKey").value=api.key;
-  $("apiModel").value=api.model;
- }
- function closeApi(){$("apiModal").classList.remove("open")}
- $("closeApi").onclick=closeApi;
- $("apiModal").addEventListener("click",e=>{
-  if(e.target===$("apiModal"))closeApi();
- });
- function setApiStatus(message,ok=false){
-  $("apiStatus").textContent=message;
-  $("apiStatus").classList.toggle("ok",ok);
-  $("chatStatus").textContent=ok?"Connected":"Demo Mode";
- }
- function endpoint(url){
-  url=url.trim().replace(/\/+$/,"");
-  if(url.endsWith("/chat/completions"))return url;
-  return url+"/chat/completions";
- }
- $("connectApi").onclick=async()=>{
-  const url=$("apiUrl").value.trim();
+  user.name=$("userName").value.trim();
+  user.email=$("userEmail").value.trim();
+  if(!user.name || !user.email) return;
+  enterHome();
+});
+$("startAI").addEventListener("click",enterWorkspace);
+$("navHome").addEventListener("click",()=>showPage("home"));
+$("logoutHome").addEventListener("click",logout);
+$("logoutWork").addEventListener("click",logout);
+function logout(){
+  user={name:"Guest",email:""};
+  history=[];
+  $("chatMessages").innerHTML="";
+  $("chatIntro").classList.remove("hidden");
+  $("userName").value="";
+  $("userEmail").value="";
+  showPage("login");
+}
+function newConversation(){
+  history=[];
+  $("chatMessages").innerHTML="";
+  $("chatIntro").classList.remove("hidden");
+  $("chatInput").value="";
+  $("chatInput").focus();
+}
+$("newChat").addEventListener("click",newConversation);
+$("navChat").addEventListener("click",enterWorkspace);
+
+/* API settings */
+const apiFields=["apiUrl","apiKey","apiModel"];
+function loadApiSettings(){
+  try{
+    const s=JSON.parse(localStorage.getItem("poko_api_settings")||"{}");
+    $("apiUrl").value=s.url||"";
+    $("apiKey").value=s.key||"";
+    $("apiModel").value=s.model||"";
+    $("apiStatus").textContent=s.key?"API settings saved on this device.":"No API connection configured. Demo mode is available.";
+  }catch(e){}
+}
+function openSettings(){
+  loadApiSettings();
+  $("settingsBackdrop").classList.add("open");
+}
+function closeSettings(){
+  $("settingsBackdrop").classList.remove("open");
+}
+["floatingSettings","homeSettings","workSettings","navSettings"].forEach(id=>{
+  $(id).addEventListener("click",openSettings);
+});
+$("closeSettings").addEventListener("click",closeSettings);
+$("settingsBackdrop").addEventListener("click",e=>{
+  if(e.target===$("settingsBackdrop")) closeSettings();
+});
+$("saveApi").addEventListener("click",()=>{
+  let url=$("apiUrl").value.trim();
   const key=$("apiKey").value.trim();
   const model=$("apiModel").value.trim();
-  if(!url||!key||!model){setApiStatus("Please fill in all three fields.");return}
-  if(!/^https:\/\//i.test(url)){
-   setApiStatus("Use a valid HTTPS API URL.");return;
-  }
-  $("connectApi").disabled=true;
-  $("connectApi").textContent="Testing connection...";
-  try{
-   const response=await fetch(endpoint(url),{
-    method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-    body:JSON.stringify({
-     model,
-     messages:[{role:"user",content:"Reply with exactly: POKO connected."}],
-     max_tokens:20
-    })
-   });
-   if(!response.ok){
-    const detail=await response.text();
-    throw new Error("HTTP "+response.status+(detail?" — "+detail.slice(0,180):""));
-   }
-   const data=await response.json();
-   if(!data.choices?.[0]?.message?.content)throw new Error("Unexpected API response.");
-   api={url,key,model};
-   try{sessionStorage.setItem("poko-api",JSON.stringify(api))}catch(e){}
-   setApiStatus("● Connected — "+model,true);
-   toast("POKO is connected!");
-  }catch(error){
-   setApiStatus("Connection failed: "+error.message);
-  }finally{
-   $("connectApi").disabled=false;
-   $("connectApi").textContent="Save & Connect";
-  }
- };
- $("disconnectApi").onclick=()=>{
-  api={url:"",key:"",model:""};
-  try{sessionStorage.removeItem("poko-api")}catch(e){}
-  $("apiUrl").value="";$("apiKey").value="";$("apiModel").value="";
-  setApiStatus("● Demo Mode — API disconnected");
-  toast("API disconnected.");
- };
- try{
-  const saved=sessionStorage.getItem("poko-api");
-  if(saved){
-   const parsed=JSON.parse(saved);
-   if(parsed.url&&parsed.key&&parsed.model){
-    api=parsed;
-    $("apiUrl").value=api.url;
-    $("apiKey").value=api.key;
-    $("apiModel").value=api.model;
-    setApiStatus("● Saved settings — reconnect to verify");
-   }
-  }
- }catch(e){}
 
- function addMessage(text,who){
-  $("welcome").classList.add("hidden");
+  if(!url || !key || !model){
+    toast("Please complete all API fields.");
+    return;
+  }
+  try{
+    const parsed=new URL(url);
+    if(parsed.protocol!=="https:"){
+      toast("Use an HTTPS API URL.");
+      return;
+    }
+  }catch(e){
+    toast("Please enter a valid API URL.");
+    return;
+  }
+  url=url.replace(/\/+$/,"");
+  localStorage.setItem("poko_api_settings",JSON.stringify({url,key,model}));
+  $("apiStatus").textContent="Settings saved on this device.";
+  toast("API settings saved.");
+  closeSettings();
+});
+$("disconnectApi").addEventListener("click",()=>{
+  localStorage.removeItem("poko_api_settings");
+  apiFields.forEach(id=>$(id).value="");
+  $("apiStatus").textContent="Disconnected. Demo mode is available.";
+  toast("API disconnected.");
+});
+
+/* Chat */
+function addMessage(role,text){
+  $("chatIntro").classList.add("hidden");
   const row=document.createElement("div");
-  row.className="message "+(who==="user"?"user":"assistant");
+  row.className="message "+(role==="user"?"user":"assistant");
+
   const avatar=document.createElement("div");
   avatar.className="msg-avatar";
-  avatar.textContent=who==="user"?(currentUser[0]||"U").toUpperCase():"P";
+  avatar.innerHTML=role==="user"?'<svg><use href="#i-user"/></svg>':'<svg><use href="#i-spark"/></svg>';
+
   const bubble=document.createElement("div");
-  bubble.className="bubble";
+  bubble.className="msg-bubble";
   bubble.textContent=text;
-  if(who==="user"){row.append(bubble,avatar)}else{row.append(avatar,bubble)}
-  $("messages").append(row);
-  $("messages").scrollTop=$("messages").scrollHeight;
+
+  row.append(avatar,bubble);
+  $("chatMessages").appendChild(row);
+  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
   return bubble;
- }
- function clearChat(){
-  $("messages").innerHTML=`
-   <div class="welcome" id="welcome">
-    <div class="mini-orb"></div>
-    <div class="eyebrow">YOUR AI ASSISTANT</div>
-    <h2>Hello, <span style="color:var(--green)">${escapeHtml(currentUser)}</span>.</h2>
-    <p>What would you like to explore today?<br>Start with an idea, a question or a thought.</p>
-   </div>`;
-  history=[];
-  $("messageInput").focus();
- }
- function escapeHtml(text){
-  return String(text).replace(/[&<>"']/g,c=>({
-   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[c]);
- }
- async function sendMessage(text){
-  if(busy||!text.trim())return;
+}
+function getEndpoint(base){
+  return base.endsWith("/chat/completions")?base:base+"/chat/completions";
+}
+async function sendMessage(text){
+  if(busy || !text.trim()) return;
   busy=true;
-  $("messageInput").value="";
-  addMessage(text,"user");
+  $("chatInput").value="";
+  addMessage("user",text);
   history.push({role:"user",content:text});
-  const replyBubble=addMessage("Thinking...","assistant");
-  $("send").disabled=true;
+
+  const pending=addMessage("assistant","Thinking...");
+  const settings=(()=>{
+    try{return JSON.parse(localStorage.getItem("poko_api_settings")||"{}")}
+    catch(e){return {}}
+  })();
+
+  if(!settings.key){
+    pending.textContent="Hello! I'm POKO.";
+    history.push({role:"assistant",content:"Hello! I'm POKO."});
+    busy=false;
+    return;
+  }
+
   try{
-   if(!api.url||!api.key||!api.model){
-    await new Promise(r=>setTimeout(r,650));
-    replyBubble.textContent="Hello! I'm POKO.";
-   }else{
-    const response=await fetch(endpoint(api.url),{
-     method:"POST",
-     headers:{"Content-Type":"application/json","Authorization":"Bearer "+api.key},
-     body:JSON.stringify({
-      model:api.model,
-      messages:history,
-      temperature:.7
-     })
+    const response=await fetch(getEndpoint(settings.url),{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer "+settings.key
+      },
+      body:JSON.stringify({
+        model:settings.model,
+        messages:[
+          {role:"system",content:"You are POKO, a helpful, clear and friendly AI assistant."},
+          ...history
+        ]
+      })
     });
-    if(!response.ok)throw new Error("API error "+response.status+": "+(await response.text()).slice(0,250));
+    if(!response.ok){
+      throw new Error("API request failed (HTTP "+response.status+"). Check your API settings and provider.");
+    }
     const data=await response.json();
-    const answer=data.choices?.[0]?.message?.content;
-    if(!answer)throw new Error("The API returned no message.");
-    replyBubble.textContent=answer;
+    const answer=data?.choices?.[0]?.message?.content;
+    if(typeof answer!=="string" || !answer.trim()){
+      throw new Error("The API returned no text response. Check the selected model.");
+    }
+    pending.textContent=answer;
     history.push({role:"assistant",content:answer});
-   }
   }catch(error){
-   replyBubble.textContent="I couldn't connect to the AI service. Please check your API settings. ("+error.message+")";
-   toast("AI request failed.");
+    pending.textContent="I couldn't connect to the AI service. "+(error.message||"Please check your connection and API settings.");
+    history.pop();
   }finally{
-   busy=false;
-   $("send").disabled=false;
-   $("messages").scrollTop=$("messages").scrollHeight;
+    busy=false;
+    $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
   }
- }
- $("chatForm").addEventListener("submit",e=>{
+}
+$("chatForm").addEventListener("submit",e=>{
   e.preventDefault();
-  sendMessage($("messageInput").value);
- });
- $("messageInput").addEventListener("keydown",e=>{
+  sendMessage($("chatInput").value);
+});
+$("chatInput").addEventListener("keydown",e=>{
   if(e.key==="Enter"&&!e.shiftKey){
-   e.preventDefault();
-   $("chatForm").requestSubmit();
+    e.preventDefault();
+    $("chatForm").requestSubmit();
   }
- });
- $("messageInput").addEventListener("input",()=>{
-  const input=$("messageInput");
-  input.style.height="auto";
-  input.style.height=Math.min(input.scrollHeight,130)+"px";
- });
-})();
+});
+$("chatInput").addEventListener("input",function(){
+  this.style.height="auto";
+  this.style.height=Math.min(this.scrollHeight,130)+"px";
+});
 </script>
 </body>
 </html>
