@@ -3,212 +3,805 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07130f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="POKO">
 <link rel="manifest" href="./manifest.json">
-<title>POKO AI — Imagine. Create. Build.</title>
+<title>POKO — AETHER Emerald</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#07130f;--panel:#0d2019;--card:#11271f;--text:#effff6;--muted:#91aa9c;--line:#244637;--green:#45e6a0;--green2:#12b981;--input:#10251c}
-[data-theme="light"]{--bg:#f1faf5;--panel:#fff;--card:#e8f5ed;--text:#10251a;--muted:#526b5d;--line:#cbded1;--green:#087e50;--green2:#0ba66a;--input:#f4faf6}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+ --bg:#07130f;--panel:#0d1c17;--panel2:#132820;
+ --text:#edfff7;--muted:#91a99d;--line:#b9ffe51c;
+ --green:#42f5b5;--mint:#9affdc;--blue:#4cbcff;
+ --purple:#9e8aff;--gradient:linear-gradient(125deg,#42f5b5,#42c9e9 55%,#9e8aff);
+ --shadow:0 20px 65px #0007;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial;overflow:hidden;transition:.3s}
+html,body{margin:0;width:100%;height:100%;font-family:'DM Sans',sans-serif}
+body{min-height:100dvh;background:var(--bg);color:var(--text);overflow:hidden}
 button,input,textarea{font:inherit}
-button{cursor:pointer}
-.app{height:100dvh;display:flex;flex-direction:column;position:relative;isolation:isolate}
-.aurora{position:fixed;inset:-30%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 25% 25%,#0e9b6340,transparent 35%),radial-gradient(ellipse at 75% 65%,#1bdba52b,transparent 35%);filter:blur(35px);animation:aurora 14s ease-in-out infinite alternate}
-@keyframes aurora{to{transform:translate(5%,3%) rotate(12deg) scale(1.12)}}
-header{height:64px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(18px)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:2px}
-.logo{width:34px;height:34px;border-radius:12px;background:linear-gradient(145deg,#65ffc0,#078451);display:grid;place-items:center;color:#032417;font-size:21px;box-shadow:0 0 24px #24e69b55}
-.actions{display:flex;gap:8px}
-.iconbtn,.secondary{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 13px}
-.primary{border:0;border-radius:13px;padding:12px 18px;background:linear-gradient(120deg,var(--green),var(--green2));color:#032417;font-weight:800;box-shadow:0 5px 22px #18c98530}
-.layout{flex:1;min-height:0;display:flex}
-.sidebar{width:255px;flex-shrink:0;border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;background:color-mix(in srgb,var(--panel) 85%,transparent)}
-.newchat{width:100%}
-.history{overflow:auto;flex:1}
-.history button{width:100%;text-align:left;padding:11px;border:0;background:transparent;color:var(--muted);border-radius:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.history button:hover,.history button.active{background:var(--card);color:var(--text)}
-.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
-.welcome{margin:auto;text-align:center;padding:25px;max-width:650px}
-.orb{width:116px;height:116px;margin:0 auto 25px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#d6ffed,#30e9a1 25%,#078453 65%,#032e20);box-shadow:0 0 30px #26d99a88,0 0 90px #0aa76a44;animation:orb 5s ease-in-out infinite alternate}
-@keyframes orb{to{transform:rotate(18deg) scale(1.08);filter:hue-rotate(18deg)}}
-.welcome h1{font-size:clamp(30px,5vw,48px);margin:0 0 10px}
-.gradient{background:linear-gradient(90deg,#b4ffdb,#26d995,#d0ffeb);color:transparent;background-clip:text}
-.welcome p{color:var(--muted);line-height:1.6}
-.suggestions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:22px}
-.suggestions button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:30px;padding:10px 14px}
-.messages{flex:1;min-height:0;overflow:auto;padding:22px max(18px,calc((100% - 850px)/2))}
-.msg{max-width:850px;margin:0 auto 20px;display:flex;gap:12px;animation:appear .3s ease}
-@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.avatar{width:32px;height:32px;flex-shrink:0;border-radius:11px;background:var(--card);display:grid;place-items:center;color:var(--green);font-weight:800}
-.bubble{min-width:0;line-height:1.7;overflow-wrap:anywhere}
-.bubble.user{background:var(--card);border:1px solid var(--line);padding:12px 15px;border-radius:5px 16px 16px 16px}
-.bubble pre{white-space:pre-wrap;overflow:auto;background:#020b08;color:#c9ffe1;padding:14px;border-radius:12px}
-.bubble code{font-family:monospace}
-.msgtools{display:flex;gap:7px;margin-top:9px}
-.msgtools button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px}
-.composer-wrap{flex-shrink:0;padding:12px 18px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%)}
-.composer{max-width:850px;margin:auto;border:1px solid var(--line);background:var(--input);border-radius:20px;padding:10px;box-shadow:0 8px 40px #0002;transition:.2s}
-.composer:focus-within{border-color:var(--green);box-shadow:0 0 0 3px #20d88a20}
-textarea{width:100%;resize:none;max-height:150px;min-height:48px;border:0;outline:0;background:transparent;color:var(--text);padding:10px;font-size:16px}
-textarea::placeholder{color:var(--muted)}
-.composer-bottom{display:flex;justify-content:space-between;align-items:center;padding:4px}
-.hint{font-size:11px;color:var(--muted)}
-.send{width:42px;height:42px;border:0;border-radius:13px;background:var(--green);color:#032417;font-size:20px;font-weight:900}
-.send:disabled{opacity:.4;cursor:not-allowed}
-.typing{color:var(--green);letter-spacing:4px;animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.3}}
-.auth{position:fixed;inset:0;z-index:10;background:var(--bg);display:grid;place-items:center;padding:20px}
-.authbox{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);padding:28px;border-radius:24px;box-shadow:0 20px 80px #0004}
-.authbox h1{margin:0 0 8px}.authbox p{color:var(--muted)}
-.field{width:100%;padding:14px;margin:7px 0;border:1px solid var(--line);border-radius:12px;background:var(--input);color:var(--text);outline:0}
-.authbox .primary{width:100%;margin-top:10px}
-.switch{background:none;border:0;color:var(--green);padding:12px}
-.modal{position:fixed;inset:0;z-index:20;background:#0009;display:none;place-items:center;padding:20px}
-.modal.show{display:grid}
-.modalbox{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px}
-.modalbox h2{margin-top:0}.modalbox p{color:var(--muted);line-height:1.6}
-.modalbuttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
-#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:10px 16px;border-radius:12px;display:none;z-index:30}
-@media(max-width:700px){.sidebar{display:none}.messages{padding:16px 12px}.composer-wrap{padding-left:10px;padding-right:10px}.welcome{padding:15px}.orb{width:90px;height:90px}header{padding:0 12px}}
+button{color:inherit;cursor:pointer}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+.brand{font:700 25px 'Space Grotesk';letter-spacing:-1.4px}
+.brand span{background:var(--gradient);background-clip:text;color:transparent}
+.small{font-size:11px;color:var(--muted)}
+.muted{color:var(--muted)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+
+/* BACKGROUND */
+.aether-background{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#124b3838,transparent 65%)}
+.liquid{position:absolute;width:55vw;height:55vw;min-width:320px;min-height:320px;border-radius:42% 58% 65% 35%;filter:blur(85px);opacity:.22;animation:liquidFlow 20s ease-in-out infinite alternate}
+.liquid.one{background:#00e6a1;top:-30%;left:-18%}
+.liquid.two{background:#168bff;bottom:-35%;right:-20%;animation-delay:-9s}
+.aurora{position:absolute;width:85%;height:40%;border-radius:50%;filter:blur(90px);opacity:.17;animation:auroraMove 15s ease-in-out infinite alternate}
+.aurora.one{background:#00ffc3;top:10%;left:-25%}
+.aurora.two{background:#258cff;top:48%;right:-30%;animation-delay:-7s}
+.light-beam{position:absolute;top:-70%;left:20%;width:2px;height:230%;background:linear-gradient(transparent,#65ffe055,transparent);transform:rotate(28deg);filter:blur(8px);animation:beam 12s ease-in-out infinite}
+#particleCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.6}
+@keyframes liquidFlow{0%{transform:translate(0,0) rotate(0) scale(1)}50%{transform:translate(12vw,8vh) rotate(130deg) scale(1.2)}100%{transform:translate(-5vw,14vh) rotate(250deg) scale(.9)}}
+@keyframes auroraMove{0%{transform:translate(-10%,0) rotate(-12deg)}100%{transform:translate(20%,30%) rotate(14deg)}}
+@keyframes beam{0%,100%{opacity:0;transform:translateX(-20vw) rotate(28deg)}50%{opacity:.7;transform:translateX(40vw) rotate(28deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+@keyframes breathe{0%,100%{filter:brightness(.8);transform:scale(.97)}50%{filter:brightness(1.3);transform:scale(1.04)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes ring{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #42f5b500,0 0 30px #42f5b588}}
+
+/* COMMON */
+.glass{background:linear-gradient(145deg,#ffffff0d,#ffffff03);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 12px 45px #0002}
+.btn{border:1px solid var(--line);background:#ffffff09;border-radius:13px;padding:11px 15px;transition:.25s}
+.btn:hover{background:#ffffff16;transform:translateY(-2px);box-shadow:0 0 22px #42f5b51c}
+.btn:active,.icon-btn:active{transform:scale(.94)}
+.primary{border:0;background:var(--gradient);color:#052018;font-weight:800;box-shadow:0 5px 24px #42f5b526}
+.icon-btn{width:41px;height:41px;border-radius:13px;border:1px solid var(--line);background:#ffffff09;display:grid;place-items:center;transition:.25s;flex-shrink:0}
+.icon-btn:hover{border-color:#42f5b577;color:var(--green);box-shadow:0 0 20px #42f5b522}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:28px 0 16px}
+.section-head h2{font:600 19px 'Space Grotesk'}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+/* AUTH */
+#auth{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:22px;overflow:auto}
+.auth-card{width:min(430px,100%);padding:34px;border-radius:27px;background:#0c1b15ed;border:1px solid #8affd52a;box-shadow:0 25px 90px #0008,0 0 50px #42f5b510;animation:rise .7s ease;position:relative;overflow:hidden}
+.auth-card:before{content:"";position:absolute;top:-80px;left:20%;width:60%;height:100px;background:#42f5b522;filter:blur(50px)}
+.auth-logo{text-align:center;margin-bottom:27px;position:relative}
+.auth-logo .brand{font-size:40px}
+.auth-logo p{font-size:12px;color:var(--muted)}
+.auth-card h2{text-align:center;font:600 23px 'Space Grotesk'}
+.auth-card label{font-size:11px;color:var(--muted);letter-spacing:1px}
+.field{width:100%;padding:15px;margin:8px 0 16px;background:#07130f;border:1px solid var(--line);border-radius:13px;color:#edfff7;outline:none}
+.field:focus{border-color:#42f5b5a0;box-shadow:0 0 0 3px #42f5b51a}
+.field::placeholder{color:#849c90;opacity:1}
+.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.auth-actions button{padding:14px 7px}
+#authMsg{min-height:22px;text-align:center;font-size:12px;color:#ffaaaa;margin-top:14px;line-height:1.5}
+
+/* APP */
+#app{height:100dvh;display:flex;min-height:0}
+.sidebar{width:260px;flex-shrink:0;padding:22px 15px;border-right:1px solid var(--line);background:#091811df;display:flex;flex-direction:column;gap:19px;backdrop-filter:blur(22px);transition:transform .3s;z-index:15}
+.side-head{display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.side-btn{width:100%;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid transparent;background:transparent;border-radius:13px;text-align:left;color:#bdd2c7;transition:.2s}
+.side-btn svg{color:var(--green)}
+.side-btn:hover,.side-btn.active{background:#ffffff0b;border-color:var(--line);color:white}
+.side-label{font-size:10px;color:#718c7e;letter-spacing:1.5px;padding:0 12px;text-transform:uppercase}
+.history-list{overflow:auto;max-height:32vh}
+.history-item{width:100%;padding:10px 12px;text-align:left;background:transparent;border:0;border-radius:10px;color:#a9c3b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.history-item:hover{background:#ffffff0b;color:white}
+.side-bottom{margin-top:auto}
+.user-chip{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#ffffff08}
+.avatar{width:35px;height:35px;border-radius:12px;background:var(--gradient);display:grid;place-items:center;color:#06251a;font-weight:800}
+.main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.topbar{height:68px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 25px;border-bottom:1px solid var(--line);background:#07130fc9;backdrop-filter:blur(20px);z-index:5}
+.top-actions{display:flex;align-items:center;gap:9px}
+.mobile-menu{display:none}
+.content{flex:1;overflow-y:auto;max-width:1120px;width:100%;margin:0 auto;padding:38px 34px 70px}
+.hero{display:grid;grid-template-columns:1fr 320px;align-items:center;gap:20px;min-height:310px}
+.eyebrow{font-size:10px;letter-spacing:2.3px;color:var(--green);font-weight:800}
+.hero h1{font:700 clamp(36px,5vw,60px)/1.06 'Space Grotesk';letter-spacing:-2.8px;margin:17px 0}
+.hero h1 span{background:var(--gradient);background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:480px;line-height:1.8;font-size:14px}
+.orb-wrap{height:285px;display:grid;place-items:center;position:relative;perspective:700px}
+.orb{width:160px;height:160px;border-radius:50%;position:relative;background:radial-gradient(circle at 32% 25%,#f2fff8,#8bffe0 10%,#36dca8 30%,#148b9c 55%,#2b367e 75%,#0c1724 88%);box-shadow:0 0 30px #42f5b588,0 0 85px #37d6cc44,inset -20px -25px 40px #06121c;animation:orbMorph 7s ease-in-out infinite alternate}
+.orb:before,.orb:after{content:"";position:absolute;inset:-23px;border:1px solid #74ffe988;border-radius:50%;transform:rotateX(68deg) rotateZ(25deg);animation:ring 10s linear infinite}
+.orb:after{inset:-39px;border-color:#8b9cff77;animation-duration:14s;animation-direction:reverse}
+@keyframes orbMorph{0%{transform:rotateY(-15deg) rotateX(8deg) scale(.96);filter:hue-rotate(-8deg) brightness(.85)}100%{transform:rotateY(15deg) rotateX(-8deg) scale(1.06);filter:hue-rotate(18deg) brightness(1.2)}}
+.orb-core{position:absolute;inset:23%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff9,transparent 60%);filter:blur(5px)}
+.feature{position:relative;overflow:hidden;text-align:left;min-height:145px;padding:19px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#ffffff0d,#ffffff03);transition:transform .3s,border-color .3s,box-shadow .3s}
+.feature:hover{transform:translateY(-5px);border-color:#42f5b566;box-shadow:0 15px 40px #42f5b512}
+.ficon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:#42f5b515;color:var(--green);margin-bottom:16px;animation:float 5s ease-in-out infinite}
+.feature strong{font-size:14px;display:block}
+.feature p{font-size:11px;color:var(--muted);line-height:1.6;margin:7px 0 0}
+
+/* CHAT: FIXED COMPOSER + INDEPENDENT SCROLL */
+#workspace{display:none;flex:1;min-height:0;flex-direction:column;overflow:hidden}
+.chat-head{padding:15px 30px;border-bottom:1px solid var(--line);flex-shrink:0}
+.chat-head h2{font:600 18px 'Space Grotesk';margin:0}
+.chat-head p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;width:100%;padding:22px max(22px,calc((100% - 880px)/2)) 25px;scroll-behavior:smooth}
+.messages::-webkit-scrollbar,.content::-webkit-scrollbar{width:6px}
+.messages::-webkit-scrollbar-thumb,.content::-webkit-scrollbar-thumb{background:#42f5b533;border-radius:9px}
+.welcome{text-align:center;padding:48px 10px 28px;animation:rise .6s ease}
+.welcome .orb{width:88px;height:88px;margin:0 auto 25px}
+.welcome h2{font:600 26px 'Space Grotesk'}
+.welcome p{color:var(--muted);font-size:13px}
+.message{display:flex;gap:12px;margin:22px auto;max-width:880px;animation:messageIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes messageIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+.message.user{flex-direction:row-reverse}
+.msg-avatar{width:33px;height:33px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;background:#ffffff12;color:var(--green);font-size:11px;font-weight:800}
+.message.user .msg-avatar{background:var(--gradient);color:#052018}
+.msg-body{min-width:0;max-width:calc(100% - 45px)}
+.bubble{max-width:100%;padding:14px 17px;border:1px solid var(--line);border-radius:5px 17px 17px;background:#ffffff09;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user .bubble{background:#167e6330;border-radius:17px 5px 17px 17px}
+.message-tools{display:flex;gap:6px;margin-top:6px;opacity:.72}
+.message-tools button{border:0;background:transparent;color:var(--muted);font-size:10px;padding:5px 7px;border-radius:7px}
+.message-tools button:hover{background:#ffffff12;color:var(--green)}
+.typing{display:flex;gap:6px;padding:16px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--green);animation:dot 1s infinite alternate}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes dot{to{opacity:.25;transform:translateY(-5px)}}
+
+/* CODE BLOCK + ACTION BUTTONS */
+.code-card{margin:13px 0 16px;border:1px solid #42f5b53b;border-radius:15px;overflow:hidden;background:#06110e;box-shadow:0 10px 35px #0003;max-width:100%}
+.code-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;background:#10231c;border-bottom:1px solid #ffffff13;flex-wrap:wrap}
+.code-lang{font-size:10px;color:#9be9c8;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.code-actions{display:flex;gap:5px;flex-wrap:wrap}
+.code-action{display:flex;align-items:center;gap:5px;padding:7px 9px;border-radius:8px;border:1px solid #ffffff1a;background:#ffffff0a;color:#d5f5e6;font-size:10px;transition:.2s}
+.code-action:hover{background:#42f5b522;border-color:#42f5b577;color:#8dffd0}
+.code-action svg{width:13px;height:13px}
+.code-content{margin:0;padding:16px;max-height:440px;overflow:auto;color:#d8f9e9;font:12px/1.8 'JetBrains Mono',monospace;white-space:pre;tab-size:2}
+.code-content::-webkit-scrollbar{height:6px;width:6px}
+.code-content::-webkit-scrollbar-thumb{background:#42f5b544;border-radius:8px}
+.code-content code{font:inherit}
+.code-note{font-size:10px;color:#8da99c;padding:0 12px 10px}
+
+/* COMPOSER */
+.composer-wrap{flex-shrink:0;position:relative;z-index:8;padding:13px 22px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#07130f 20%);width:100%}
+.composer{max-width:880px;margin:auto;display:flex;align-items:flex-end;gap:9px;padding:9px;border:1px solid #b9ffe533;border-radius:20px;background:#10231bed;backdrop-filter:blur(25px);box-shadow:0 15px 55px #0009,0 0 25px #42f5b50a;transition:.3s}
+.composer:focus-within{border-color:#42f5b5a0;box-shadow:0 0 0 3px #42f5b51c,0 0 35px #42f5b51b,0 15px 55px #0009}
+#prompt{flex:1;resize:none;max-height:150px;min-height:43px;background:transparent;border:0;color:#edfff7!important;caret-color:#42f5b5;padding:11px 10px;outline:none;font-size:14px;line-height:1.5;opacity:1;-webkit-text-fill-color:currentColor}
+#prompt::placeholder{color:#91a99e;opacity:1}
+#sendBtn{width:44px;height:44px;border:0;border-radius:14px;background:var(--gradient);color:#062018;display:grid;place-items:center;transition:.2s;flex-shrink:0}
+#sendBtn:hover{box-shadow:0 0 24px #42f5b577;transform:scale(1.04)}
+#sendBtn:disabled{opacity:.4;cursor:not-allowed}
+#micBtn.listening{color:#42f5b5;border-color:#42f5b5;animation:pulse 1.2s infinite}
+.voice-wave{height:0;display:flex;align-items:center;justify-content:center;gap:4px;overflow:hidden;transition:.3s}
+.voice-wave.active{height:23px}
+.voice-wave span{width:3px;height:5px;border-radius:5px;background:var(--green);animation:wave .65s ease-in-out infinite alternate}
+.voice-wave span:nth-child(2n){animation-delay:.15s}.voice-wave span:nth-child(3n){animation-delay:.3s}
+@keyframes wave{to{height:20px}}
+.composer-note{text-align:center;color:#718d80;font-size:10px;margin-top:8px}
+
+/* MODALS */
+.modal{position:fixed;inset:0;z-index:40;background:#000a;backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex;animation:fade .2s}
+.modal-box{width:min(1050px,100%);height:min(85dvh,800px);background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.modal-head{height:55px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid var(--line)}
+.modal-head strong{font:600 14px 'Space Grotesk'}
+#previewFrame{width:100%;height:100%;border:0;background:white}
+.saved-list{padding:16px;overflow:auto}
+.saved-item{padding:13px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.saved-item strong{font-size:13px}
+.saved-item button{margin:8px 6px 0 0;font-size:11px}
+
+/* LIGHT MODE */
+body.light{--bg:#f1faf6;--panel:#fff;--panel2:#e6f4ed;--text:#142b22;--muted:#526c60;--line:#153f2c20}
+body.light .aether-background{background:radial-gradient(ellipse at 50% 0%,#c7f8e333,transparent 65%)}
+body.light .liquid{opacity:.13}body.light .aurora{opacity:.11}
+body.light .sidebar{background:#f6fffbed;color:#142b22}
+body.light .topbar{background:#f6fffbed;color:#142b22}
+body.light .side-btn,body.light .history-item{color:#29483b}
+body.light .side-btn:hover,body.light .side-btn.active{color:#103b2c;background:#dff4e9}
+body.light .side-label,body.light .small{color:#526c60}
+body.light .feature,body.light .user-chip{background:#ffffffed;color:#142b22;border-color:#173f2b20}
+body.light .feature strong,body.light .section-head h2,body.light .hero h1,body.light .chat-head h2,body.light .welcome h2{color:#142b22}
+body.light .feature p,body.light .hero p{color:#526c60}
+body.light .icon-btn{color:#214b3a;background:#e7f5ed;border-color:#d0e7d9}
+body.light .bubble{color:#172e24;background:#fff;border-color:#d6e9dd}
+body.light .message.user .bubble{color:#123b2c;background:#dcf5e8}
+body.light .composer-wrap{background:linear-gradient(transparent,#f1faf6 20%)}
+body.light .composer{background:#ffffffed;border-color:#c8e5d5}
+body.light #prompt{color:#142b22!important;caret-color:#008b68;-webkit-text-fill-color:#142b22}
+body.light #prompt::placeholder{color:#657d70!important;opacity:1}
+body.light .composer-note{color:#526c60}
+body.light .auth-card{background:#ffffffed;color:#142b22}
+body.light .auth-card h2{color:#142b22}
+body.light .auth-card label{color:#526c60}
+body.light .field{background:#fff;color:#142b22!important;-webkit-text-fill-color:#142b22;border-color:#d0e5d8}
+body.light .field::placeholder{color:#71877b;opacity:1}
+body.light .msg-avatar{background:#e0f5e9;color:#08714e}
+body.light .modal-box{background:#fff;color:#142b22}
+body.light .saved-item{border-color:#d0e5d8}
+
+/* MOBILE */
+@media(max-width:850px){
+ .sidebar{position:fixed;inset:0 auto 0 0;transform:translateX(-105%);width:275px;box-shadow:var(--shadow)}
+ .sidebar.open{transform:translateX(0)}
+ .mobile-menu{display:grid}
+ .hero{grid-template-columns:1fr 220px}
+ .orb-wrap{height:220px}.orb{width:125px;height:125px}
+ .cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+ .topbar{height:60px;padding:0 13px}
+ .content{padding:24px 15px 55px}
+ .hero{grid-template-columns:1fr;gap:0}
+ .hero h1{font-size:41px}
+ .hero p{font-size:13px}
+ .orb-wrap{height:180px}
+ .cards{grid-template-columns:1fr 1fr;gap:9px}
+ .feature{padding:13px;min-height:130px}
+ .feature p{font-size:10px}
+ .chat-head{padding:12px 15px}
+ .messages{padding:15px 12px 20px}
+ .bubble{font-size:13px;padding:12px 13px}
+ .composer-wrap{padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+ .composer{gap:6px;padding:7px;border-radius:17px}
+ #prompt{min-height:42px;font-size:14px;padding:10px 7px}
+ #sendBtn,.icon-btn{width:39px;height:39px}
+ .auth-card{padding:26px 20px}
+ .code-top{align-items:flex-start}
+ .code-actions{width:100%}
+ .code-action{padding:7px 8px}
+ .code-content{font-size:11px;padding:12px}
+ .modal-box{height:90dvh}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 </head>
+
 <body>
-<div class="app">
-<div class="aurora"></div>
-<header>
- <div class="brand"><div class="logo">P</div> POKO <span style="color:var(--green)">AI</span></div>
- <div class="actions">
-  <button class="iconbtn" id="themeBtn" title="Change theme">◐</button>
-  <button class="iconbtn" id="logoutBtn">Log out</button>
+<div class="aether-background">
+ <div class="liquid one"></div><div class="liquid two"></div>
+ <div class="aurora one"></div><div class="aurora two"></div>
+ <div class="light-beam"></div><canvas id="particleCanvas"></canvas>
+</div>
+
+<svg style="display:none">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-9 8.5 9 9 0 0 1-4-.9L3 21l1.9-4.5A8.5 8.5 0 1 1 21 11.5Z"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 17-5-5 5-5m8 10 5-5-5-5m-3 9 2-8"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-4m5 4V6m5 10v-7"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 4h4m-6-7a7 7 0 1 1 8 0c-1 .8-1 2-1 3h-6c0-1-0-2.2-1-3Z"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+ <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></symbol>
+</svg>
+
+<!-- LOGIN -->
+<section id="auth">
+ <div class="auth-card">
+  <div class="auth-logo"><div class="brand">PO<span>KO</span></div><p>AETHER EMERALD INTELLIGENCE</p></div>
+  <h2>Welcome to POKO</h2>
+  <p class="small" style="text-align:center;margin-bottom:25px">Your personal AI workspace</p>
+  <label>USERNAME</label><input class="field" id="username" placeholder="Enter username" autocomplete="username" maxlength="24">
+  <label>PASSWORD</label><input class="field" id="password" type="password" placeholder="Enter password" autocomplete="current-password">
+  <div class="auth-actions"><button class="btn primary" id="loginBtn">Sign In</button><button class="btn" id="signupBtn">Create Account</button></div>
+  <div id="authMsg"></div>
  </div>
-</header>
-<div class="layout">
- <aside class="sidebar">
-  <button class="primary newchat" id="newChat">＋ New Chat</button>
-  <div style="font-size:11px;color:var(--muted);letter-spacing:1px">RECENT CHATS</div>
-  <div class="history" id="history"></div>
-  <div style="border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:12px" id="planLabel">Free Plan</div>
+</section>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+ <aside class="sidebar" id="sidebar">
+  <div class="side-head"><div class="brand">PO<span>KO</span></div><button class="icon-btn" id="closeSide">×</button></div>
+  <button class="side-btn active" id="homeNav"><svg><use href="#i-home"/></svg> Home</button>
+  <button class="side-btn" id="newChatNav"><svg><use href="#i-plus"/></svg> New Chat</button>
+  <button class="side-btn" id="savedNav"><svg><use href="#i-code"/></svg> Saved Code</button>
+  <div><div class="side-label">Recent conversations</div><div class="history-list" id="historyList"></div></div>
+  <div class="side-bottom">
+   <div class="user-chip"><div class="avatar" id="avatar">P</div><div style="min-width:0"><strong id="userLabel" style="font-size:12px">User</strong><div class="small">POKO Account</div></div></div>
+   <button class="side-btn" id="logoutBtn"><svg><use href="#i-logout"/></svg> Sign Out</button>
+  </div>
  </aside>
+
  <main class="main">
-  <section class="welcome" id="welcome">
-   <div class="orb"></div>
-   <h1>Imagine. <span class="gradient">Create. Build.</span></h1>
-   <p>Your intelligent workspace for ideas, learning, writing and coding.</p>
-   <div class="suggestions">
-    <button data-prompt="Explain a difficult topic simply">Explain a topic</button>
-    <button data-prompt="Help me write something creative">Write something</button>
-    <button data-prompt="Help me build a website with HTML">Build a website</button>
+  <header class="topbar">
+   <div style="display:flex;align-items:center;gap:12px">
+    <button class="icon-btn mobile-menu" id="openSide"><svg><use href="#i-menu"/></svg></button>
+    <div class="brand" style="font-size:21px">PO<span>KO</span></div>
+   </div>
+   <div class="top-actions">
+    <button class="icon-btn" id="installBtn" title="Install POKO" hidden><svg><use href="#i-plus"/></svg></button>
+    <button class="icon-btn" id="themeBtn" title="Toggle theme"><svg><use href="#i-moon"/></svg></button>
+    <button class="icon-btn" id="topNewChat" title="New chat"><svg><use href="#i-plus"/></svg></button>
+   </div>
+  </header>
+
+  <section class="content" id="homePage">
+   <div class="hero">
+    <div><div class="eyebrow">AETHER EMERALD INTELLIGENCE</div>
+     <h1>Think beyond.<br><span>Create anything.</span></h1>
+     <p>Explore ideas, build projects, write code and bring your imagination to life with POKO.</p>
+     <button class="btn primary" id="startBtn" style="margin-top:12px;padding:14px 21px">Enter workspace ↗</button>
+    </div>
+    <div class="orb-wrap"><div class="orb"><div class="orb-core"></div></div></div>
+   </div>
+   <div class="section-head"><h2>Your creative workspace</h2><span class="small">EXPLORE</span></div>
+   <div class="cards">
+    <button class="feature" data-prompt="Help me brainstorm and develop an idea."><div class="ficon"><svg><use href="#i-bulb"/></svg></div><strong>Ideas & Writing</strong><p>Explore ideas and create clear writing.</p></button>
+    <button class="feature" data-prompt="Help me write and understand code."><div class="ficon"><svg><use href="#i-code"/></svg></div><strong>Code Studio</strong><p>Build, debug and learn code.</p></button>
+    <button class="feature" data-prompt="Help me analyze data and plan a chart or graph."><div class="ficon"><svg><use href="#i-chart"/></svg></div><strong>Charts & Data</strong><p>Understand data and explore insights.</p></button>
+    <button class="feature" data-prompt="Help me with a creative project."><div class="ficon"><svg><use href="#i-bulb"/></svg></div><strong>Creative Thinking</strong><p>Turn imagination into a plan.</p></button>
+    <button class="feature" data-prompt="Help me plan and organize a project."><div class="ficon"><svg><use href="#i-history"/></svg></div><strong>Project Planner</strong><p>Organize tasks and next steps.</p></button>
+    <button class="feature" data-prompt="Tell me what you can help me do."><div class="ficon"><svg><use href="#i-chat"/></svg></div><strong>Discover POKO</strong><p>Explore your AI workspace.</p></button>
    </div>
   </section>
-  <section class="messages" id="messages" style="display:none"></section>
-  <div class="composer-wrap">
-   <div class="composer">
-    <textarea id="prompt" rows="1" placeholder="Message POKO AI..." disabled></textarea>
-    <div class="composer-bottom">
-     <span class="hint" id="status">AI assistant · New chat</span>
-     <div style="display:flex;gap:8px;align-items:center">
-      <button class="iconbtn" id="voiceBtn" title="Voice input">Mic</button>
-      <button class="send" id="sendBtn" disabled>↑</button>
-     </div>
-    </div>
+
+  <section id="workspace">
+   <div class="chat-head"><h2 id="chatTitle">New conversation</h2><p>POKO AI Workspace</p></div>
+   <div class="messages" id="messages">
+    <div class="welcome"><div class="orb"></div><h2>What are we creating?</h2><p>Ask anything. Start with an idea.</p></div>
    </div>
-  </div>
+   <div class="composer-wrap">
+    <div class="composer">
+     <textarea id="prompt" rows="1" placeholder="Message POKO..." aria-label="Message POKO"></textarea>
+     <button class="icon-btn" id="micBtn" title="Voice input"><svg><use href="#i-mic"/></svg></button>
+     <button id="sendBtn" aria-label="Send message"><svg><use href="#i-send"/></svg></button>
+    </div>
+    <div class="voice-wave" id="voiceWave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="composer-note">POKO can make mistakes. Check important information.</div>
+   </div>
+  </section>
  </main>
 </div>
-</div>
 
-<div class="auth" id="auth">
- <div class="authbox">
-  <div class="brand"><div class="logo">P</div> POKO AI</div>
-  <h1 id="authTitle">Welcome back</h1>
-  <p id="authDesc">Sign in to continue to your AI workspace.</p>
-  <input class="field" id="username" placeholder="Username" autocomplete="username">
-  <input class="field" id="password" type="password" placeholder="Password" autocomplete="current-password">
-  <button class="primary" id="authSubmit">Sign In</button>
-  <button class="switch" id="authSwitch">Create a new account</button>
-  <p id="authError" style="color:#ff7b7b"></p>
+<!-- PREVIEW MODAL -->
+<div class="modal" id="previewModal">
+ <div class="modal-box">
+  <div class="modal-head"><strong id="previewTitle">Code Preview</strong><button class="icon-btn" id="closePreview">×</button></div>
+  <iframe id="previewFrame" sandbox="allow-scripts allow-forms"></iframe>
  </div>
 </div>
 
-<div class="modal" id="limitModal">
- <div class="modalbox">
-  <h2 id="modalTitle">Daily Token Limit Reached</h2>
-  <p id="modalText">You have used your daily token allowance. Upgrade your plan or come back after the daily reset.</p>
-  <div class="modalbuttons">
-   <button class="primary" id="upgradeBtn">View Plans</button>
-   <button class="secondary" id="closeModal">Close</button>
-  </div>
+<!-- SAVED CODE MODAL -->
+<div class="modal" id="savedModal">
+ <div class="modal-box" style="max-width:700px">
+  <div class="modal-head"><strong>Saved Code</strong><button class="icon-btn" id="closeSaved">×</button></div>
+  <div class="saved-list" id="savedList"></div>
  </div>
 </div>
-<div id="toast"></div>
 
 <script>
+/* POKO CONFIGURATION */
 const SUPABASE_URL="https://phzdutsglfagvcyjcoyk.supabase.co";
 const SUPABASE_KEY="sb_publishable_49LoCmkBdbQHwieuVmp1Gg_O_zlwl93";
 const AI_URL=SUPABASE_URL+"/functions/v1/Poko-ai";
+const HISTORY_KEY="poko_chat_history_v1";
+const SAVED_CODE_KEY="poko_saved_code_v1";
+const HISTORY_DAYS=90;
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let session=null,signup=false,busy=false,blocked=false,currentId=null,history=[],messages=[],lastSent=0;
-const PLANS={free:"1,000",basic:"2,000",standard:"10,000",pro:"25,000"};
-function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2400)}
-function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("poko-theme",t)}
-setTheme(localStorage.getItem("poko-theme")||"dark");
-$("themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
-function authUI(on){$("auth").style.display=on?"grid":"none";$("prompt").disabled=on||blocked;$("sendBtn").disabled=on||blocked}
-async function checkSession(){const {data}=await db.auth.getSession();session=data.session;if(session){authUI(false);loadHistory()}else authUI(true)}
-$("authSwitch").onclick=()=>{signup=!signup;$("authTitle").textContent=signup?"Create your account":"Welcome back";$("authDesc").textContent=signup?"Choose a username and password.":"Sign in to continue to your AI workspace.";$("authSubmit").textContent=signup?"Create Account":"Sign In";$("authSwitch").textContent=signup?"I already have an account":"Create a new account";$("authError").textContent=""};
-$("authSubmit").onclick=async()=>{
- const u=$("username").value.trim().toLowerCase(),p=$("password").value;
- if(!/^[a-z0-9_]{3,24}$/.test(u)||p.length<8){$("authError").textContent="Use a 3–24 character username and a password of at least 8 characters.";return}
- $("authSubmit").disabled=true;$("authError").textContent="Please wait...";
- const email=u+"@poko-login.invalid";
- const result=signup?await db.auth.signUp({email,password:p,options:{data:{username:u}}}):await db.auth.signInWithPassword({email,password:p});
- $("authSubmit").disabled=false;
- if(result.error){$("authError").textContent=result.error.message;return}
- session=result.data.session;
- if(!session){$("authError").textContent="Account created. Check Supabase Auth settings and try signing in.";return}
- authUI(false);loadHistory();
-};
-$("logoutBtn").onclick=async()=>{await db.auth.signOut();session=null;messages=[];authUI(true)};
-db.auth.onAuthStateChange((_event,s)=>{session=s;if(s){authUI(false);loadHistory()}});
-function loadHistory(){history=JSON.parse(localStorage.getItem("poko-history")||"[]").filter(x=>Date.now()-x.updated<90*86400000);saveHistory();renderHistory();$("prompt").disabled=blocked}
-function saveHistory(){localStorage.setItem("poko-history",JSON.stringify(history))}
-function renderHistory(){$("history").innerHTML="";history.sort((a,b)=>b.updated-a.updated).forEach(c=>{let b=document.createElement("button");b.textContent=c.title;b.className=c.id===currentId?"active":"";b.onclick=()=>openChat(c.id);$("history").appendChild(b)})}
-function openChat(id){let c=history.find(x=>x.id===id);if(!c)return;currentId=id;messages=c.messages;renderMessages();renderHistory()}
-function newChat(){if(busy)return;currentId=null;messages=[];$("messages").innerHTML="";$("messages").style.display="none";$("welcome").style.display="block";$("status").textContent="AI assistant · New chat";renderHistory();$("prompt").focus()}
-$("newChat").onclick=newChat;
-function saveCurrent(){if(!currentId)currentId=crypto.randomUUID();let old=history.find(x=>x.id===currentId);let title=messages.find(x=>x.role==="user")?.content?.slice(0,42)||"New Chat";if(old){old.messages=messages;old.updated=Date.now()}else history.unshift({id:currentId,title,messages,updated:Date.now()});saveHistory();renderHistory()}
-function safeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function format(s){let x=safeText(s);x=x.replace(/```(\w*)\n?([\s\S]*?)```/g,(_,lang,code)=>`<pre><code>${code}</code></pre><div class="msgtools"><button data-copy="${encodeURIComponent(code)}">Copy code</button><button data-save="${encodeURIComponent(code)}">Save code</button><button data-download="${encodeURIComponent(code)}">Download</button>${lang==="html"?`<button data-preview="${encodeURIComponent(code)}">Preview</button>`:""}</div>`);x=x.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");return x}
-function renderMessages(){ $("welcome").style.display="none";$("messages").style.display="block";$("messages").innerHTML="";messages.forEach(m=>addMessage(m.role,m.content));$("messages").scrollTop=$("messages").scrollHeight}
-function addMessage(role,content){let d=document.createElement("div");d.className="msg";let a=document.createElement("div");a.className="avatar";a.textContent=role==="user"?"U":"P";let b=document.createElement("div");b.className="bubble"+(role==="user"?" user":"");b.innerHTML=format(content);d.append(a,b);if(role==="assistant"){let tools=document.createElement("div");tools.className="msgtools";let copy=document.createElement("button");copy.textContent="Copy response";copy.onclick=()=>navigator.clipboard.writeText(content);tools.append(copy);b.append(tools)}$("messages").append(d);$("messages").scrollTop=$("messages").scrollHeight}
-$("messages").addEventListener("click",e=>{let b=e.target.closest("button");if(!b)return;let code=decodeURIComponent(b.dataset.copy||b.dataset.save||b.dataset.download||b.dataset.preview||"");if(b.dataset.copy!==undefined)navigator.clipboard.writeText(code).then(()=>toast("Copied"));if(b.dataset.save!==undefined){let saved=JSON.parse(localStorage.getItem("poko-saved-code")||"[]");saved.unshift({code,date:Date.now()});localStorage.setItem("poko-saved-code",JSON.stringify(saved));toast("Code saved on this device")}if(b.dataset.download!==undefined){let blob=new Blob([code],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="poko-code.txt";a.click();URL.revokeObjectURL(a.href)}if(b.dataset.preview!==undefined){let w=window.open();if(w){w.document.open();w.document.write(code);w.document.close()}}});
-async function send(){let text=$("prompt").value.trim();if(!text||busy||blocked||!session)return;if(Date.now()-lastSent<1200)return;lastSent=Date.now();busy=true;$("sendBtn").disabled=true;$("prompt").disabled=true;$("status").innerHTML='<span class="typing">● ● ●</span> POKO is thinking';$("welcome").style.display="none";$("messages").style.display="block";messages.push({role:"user",content:text});addMessage("user",text);$("prompt").value="";saveCurrent();
- let typing=document.createElement("div");typing.className="msg";typing.innerHTML='<div class="avatar">P</div><div class="bubble typing">● ● ●</div>';$("messages").append(typing);
+let session=null,usernameNow="",chats=[],activeChat=null,busy=false;
+let recognition=null,isListening=false;
+
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function readHistory(){
  try{
-  const {data:{session:s}}=await db.auth.getSession();
-  const context=messages.slice(-12);
-  const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+s.access_token},body:JSON.stringify({messages:context})});
-  const data=await r.json();typing.remove();
-  if(r.status===429&&data.code==="daily_token_limit"){blocked=true;$("limitModal").classList.add("show");$("modalTitle").textContent="Daily Token Limit Reached";$("modalText").textContent=`You have used your daily allowance (${data.limit||"daily limit"} tokens). Upgrade your plan or return after the daily reset.`;throw new Error("Daily token limit reached")}
-  if(r.status===429||r.status===502||r.status===503){$("limitModal").classList.add("show");$("modalTitle").textContent="AI Temporarily Unavailable";$("modalText").textContent="The AI service has reached a temporary provider limit. Please try again later.";throw new Error(data.error||"AI temporarily unavailable")}
-  if(!r.ok)throw new Error(data.error||"Request failed");
-  messages.push({role:"assistant",content:data.reply||"I couldn't create a response."});addMessage("assistant",data.reply||"I couldn't create a response.");saveCurrent();
- }catch(e){typing.remove();if(e.message!=="Daily token limit reached")toast(e.message)}
- finally{busy=false;$("prompt").disabled=blocked;$("sendBtn").disabled=blocked;$("status").textContent=blocked?"Daily limit reached":"AI assistant · Ready"}
+  const old=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");
+  const cutoff=Date.now()-HISTORY_DAYS*86400000;
+  chats=old.filter(c=>c.updatedAt>cutoff);saveHistory();
+ }catch{chats=[]}
 }
-$("sendBtn").onclick=send;
-$("prompt").addEventListener("input",()=>{$("prompt").style.height="auto";$("prompt").style.height=Math.min($("prompt").scrollHeight,150)+"px";$("sendBtn").disabled=blocked||busy||!$("prompt").value.trim()});
-$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
-document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{$("prompt").value=b.dataset.prompt;$("prompt").dispatchEvent(new Event("input"));$("prompt").focus()});
-$("closeModal").onclick=()=>$("limitModal").classList.remove("show");
-$("upgradeBtn").onclick=()=>{toast("Subscription payments will be connected later.");$("limitModal").classList.remove("show")};
-$("voiceBtn").onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("Voice input is not supported in this browser.");return}let rec=new SR();rec.lang="en-IN";rec.onresult=e=>{$("prompt").value=e.results[0][0].transcript;$("prompt").dispatchEvent(new Event("input"))};rec.start()};
-checkSession();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(chats))}catch(e){console.warn("History storage full",e)}}
+function currentChat(){
+ if(!activeChat){activeChat={id:newId(),title:"New conversation",updatedAt:Date.now(),messages:[]};chats.unshift(activeChat)}
+ return activeChat;
+}
+function showAuth(message=""){
+ $("auth").classList.remove("hidden");$("app").classList.add("hidden");$("authMsg").textContent=message;
+}
+function showApp(){
+ $("auth").classList.add("hidden");$("app").classList.remove("hidden");
+ $("userLabel").textContent=usernameNow;$("avatar").textContent=(usernameNow[0]||"P").toUpperCase();
+ renderHistory();showHome();
+}
+function showHome(){
+ $("homePage").classList.remove("hidden");$("workspace").style.display="none";
+ $("homeNav").classList.add("active");$("sidebar").classList.remove("open");
+}
+function showWorkspace(){
+ $("homePage").classList.add("hidden");$("workspace").style.display="flex";
+ $("homeNav").classList.remove("active");$("sidebar").classList.remove("open");
+ setTimeout(()=>$("prompt").focus(),120);
+}
+function renderHistory(){
+ $("historyList").innerHTML="";
+ chats.forEach(chat=>{
+  const b=document.createElement("button");b.className="history-item";
+  b.textContent=chat.title||"New chat";b.onclick=()=>openChat(chat.id);
+  $("historyList").appendChild(b);
+ });
+}
+function openChat(id){
+ activeChat=chats.find(c=>c.id===id);if(!activeChat)return;
+ showWorkspace();$("chatTitle").textContent=activeChat.title;renderMessages();
+}
+function renderMessages(){
+ const area=$("messages");area.innerHTML="";
+ if(!activeChat||!activeChat.messages.length){
+  area.innerHTML='<div class="welcome"><div class="orb"></div><h2>What are we creating?</h2><p>Ask anything. Start with an idea.</p></div>';return;
+ }
+ activeChat.messages.forEach(m=>addMessage(m.role,m.content,false));
+ area.scrollTop=area.scrollHeight;
+}
+
+/* CODE RESPONSE RENDERER */
+function getExtension(lang,code){
+ const l=(lang||"").toLowerCase();
+ if(l.includes("html")||code.trim().startsWith("<!DOCTYPE")||code.trim().startsWith("<html"))return "html";
+ if(l.includes("css"))return "css";
+ if(l.includes("javascript")||l==="js")return "js";
+ if(l.includes("python")||l==="py")return "py";
+ if(l.includes("json"))return "json";
+ if(l.includes("sql"))return "sql";
+ if(l.includes("xml"))return "xml";
+ if(l.includes("markdown")||l==="md")return "md";
+ return "txt";
+}
+function saveSnippet(code,lang){
+ let list=[];
+ try{list=JSON.parse(localStorage.getItem(SAVED_CODE_KEY)||"[]")}catch{}
+ list.unshift({id:newId(),code,lang:lang||"text",createdAt:Date.now()});
+ try{localStorage.setItem(SAVED_CODE_KEY,JSON.stringify(list.slice(0,100)));return true}
+ catch(e){alert("Local storage is full. Remove some saved code first.");return false}
+}
+function downloadCode(code,lang){
+ const ext=getExtension(lang,code);
+ const blob=new Blob([code],{type:ext==="html"?"text/html":ext==="css"?"text/css":ext==="js"?"text/javascript":"text/plain"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="poko-code."+ext;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function copyText(text){
+ try{await navigator.clipboard.writeText(text);return true}
+ catch{
+  const area=document.createElement("textarea");area.value=text;
+  area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);
+  area.select();let ok=false;try{ok=document.execCommand("copy")}catch{}
+  area.remove();return ok;
+ }
+}
+function openPreview(code){
+ $("previewTitle").textContent="HTML Preview";
+ $("previewFrame").srcdoc=code;
+ $("previewModal").classList.add("show");
+}
+function renderCodeBlock(code,lang){
+ const card=document.createElement("div");card.className="code-card";
+ const top=document.createElement("div");top.className="code-top";
+ const label=document.createElement("span");label.className="code-lang";label.textContent=lang||"Code";
+ const actions=document.createElement("div");actions.className="code-actions";
+ function action(name,fn){
+  const b=document.createElement("button");b.className="code-action";b.textContent=name;b.onclick=fn;actions.appendChild(b);
+ }
+ action("Preview",()=>{
+  if(getExtension(lang,code)!=="html"){alert("Preview is currently available for HTML code.");return}
+  openPreview(code);
+ });
+ action("Save",()=>{
+  if(saveSnippet(code,lang))alert("Code saved in POKO Saved Code.");
+ });
+ action("Copy",async()=>{
+  const ok=await copyText(code);alert(ok?"Code copied.":"Copy failed. Please select and copy manually.");
+ });
+ action("Download",()=>downloadCode(code,lang));
+ top.append(label,actions);
+ const pre=document.createElement("pre");pre.className="code-content";
+ const codeEl=document.createElement("code");codeEl.textContent=code;pre.appendChild(codeEl);
+ card.append(top,pre);
+ return card;
+}
+function renderAssistantContent(container,text){
+ const pattern=/```([a-zA-Z0-9_+-]*)\s*\n([\s\S]*?)```/g;
+ let last=0,match;
+ while((match=pattern.exec(text))!==null){
+  if(match.index>last){
+   const p=document.createElement("div");p.className="bubble";p.textContent=text.slice(last,match.index);container.appendChild(p);
+  }
+  container.appendChild(renderCodeBlock(match[2].replace(/\n$/,""),match[1]||"code"));
+  last=pattern.lastIndex;
+ }
+ if(last<text.length||last===0){
+  const p=document.createElement("div");p.className="bubble";p.textContent=text.slice(last);container.appendChild(p);
+ }
+}
+function addMessage(role,content,scroll=true){
+ const area=$("messages");
+ const welcome=area.querySelector(".welcome");if(welcome)welcome.remove();
+ const wrap=document.createElement("div");wrap.className="message "+(role==="user"?"user":"assistant");
+ const av=document.createElement("div");av.className="msg-avatar";
+ av.textContent=role==="user"?(usernameNow[0]||"U").toUpperCase():"P";
+ const body=document.createElement("div");body.className="msg-body";
+ if(role==="assistant")renderAssistantContent(body,content);
+ else{const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=content;body.appendChild(bubble)}
+ const tools=document.createElement("div");tools.className="message-tools";
+ const copy=document.createElement("button");copy.textContent="Copy response";
+ copy.onclick=async()=>{const ok=await copyText(content);copy.textContent=ok?"Copied":"Copy failed";setTimeout(()=>copy.textContent="Copy response",1500)};
+ tools.appendChild(copy);body.appendChild(tools);
+ wrap.append(av,body);area.appendChild(wrap);
+ if(scroll)area.scrollTo({top:area.scrollHeight,behavior:"smooth"});
+ return wrap;
+}
+function showTyping(){
+ const el=document.createElement("div");el.className="message assistant";
+ el.innerHTML='<div class="msg-avatar">P</div><div class="msg-body"><div class="bubble"><div class="typing"><i></i><i></i><i></i></div></div></div>';
+ $("messages").appendChild(el);$("messages").scrollTop=$("messages").scrollHeight;return el;
+}
+function makeTitle(text){text=text.trim();return text.slice(0,38)+(text.length>38?"…":"")}
+
+/* SEND MESSAGE */
+async function sendMessage(prefill=""){
+ if(busy)return;
+ const input=$("prompt"),text=(prefill||input.value).trim();
+ if(!text)return;
+ if(!session){showAuth("Please sign in again.");return}
+ busy=true;$("sendBtn").disabled=true;input.value="";input.style.height="43px";
+ const chat=currentChat();
+ if(!chat.messages.length){chat.title=makeTitle(text);$("chatTitle").textContent=chat.title}
+ chat.messages.push({role:"user",content:text});chat.updatedAt=Date.now();
+ addMessage("user",text);renderHistory();saveHistory();
+ const typing=showTyping();
+ try{
+  const response=await fetch(AI_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
+   body:JSON.stringify({messages:chat.messages.map(m=>({role:m.role,content:m.content}))})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||data.message||("AI request failed ("+response.status+")"));
+  const answer=data.reply||data.content||data.message||data.output||data.choices?.[0]?.message?.content;
+  if(typeof answer!=="string")throw new Error("The AI response format was not recognized.");
+  typing.remove();chat.messages.push({role:"assistant",content:answer});chat.updatedAt=Date.now();
+  addMessage("assistant",answer);saveHistory();renderHistory();
+ }catch(error){
+  typing.remove();addMessage("assistant","I couldn't connect to POKO right now.\n\n"+error.message);
+ }finally{
+  busy=false;$("sendBtn").disabled=false;input.focus();
+ }
+}
+
+/* AUTHENTICATION */
+async function authAction(mode){
+ const username=$("username").value.trim().toLowerCase(),password=$("password").value;
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){
+  $("authMsg").textContent="Username: 3–24 letters, numbers or underscores.";return;
+ }
+ if(password.length<6){$("authMsg").textContent="Password must be at least 6 characters.";return}
+ $("authMsg").textContent="Please wait…";
+ const email=username+"@poko-login.invalid";
+ try{
+  let result;
+  if(mode==="signup"){
+   result=await db.auth.signUp({email,password,options:{data:{username}}});
+   if(result.error)throw result.error;
+   if(!result.data.session){
+    $("authMsg").textContent="Account created. If confirmation is required, turn off Email Confirm in Supabase Auth settings, then sign in.";return;
+   }
+  }else{
+   result=await db.auth.signInWithPassword({email,password});
+   if(result.error)throw result.error;
+  }
+  session=result.data.session;usernameNow=username;readHistory();showApp();
+ }catch(error){$("authMsg").textContent=error.message||"Login failed."}
+}
+async function restoreSession(){
+ const {data,error}=await db.auth.getSession();if(error||!data.session)return;
+ session=data.session;const meta=session.user.user_metadata||{};
+ usernameNow=meta.username||session.user.email?.split("@")[0]||"User";
+ readHistory();showApp();
+}
+
+/* SAVED CODE LIBRARY */
+function showSavedCode(){
+ let list=[];try{list=JSON.parse(localStorage.getItem(SAVED_CODE_KEY)||"[]")}catch{}
+ const root=$("savedList");root.innerHTML="";
+ if(!list.length){root.textContent="No saved code yet. Use the Save button on an AI code response."; }
+ list.forEach(item=>{
+  const box=document.createElement("div");box.className="saved-item";
+  const title=document.createElement("strong");title.textContent=(item.lang||"Code")+" · "+new Date(item.createdAt).toLocaleString();
+  const preview=document.createElement("button");preview.className="btn";preview.textContent="Preview";
+  preview.onclick=()=>{if(getExtension(item.lang,item.code)==="html")openPreview(item.code);else alert("HTML preview only.")};
+  const copy=document.createElement("button");copy.className="btn";copy.textContent="Copy";
+  copy.onclick=async()=>alert(await copyText(item.code)?"Copied.":"Copy failed.");
+  const down=document.createElement("button");down.className="btn";down.textContent="Download";down.onclick=()=>downloadCode(item.code,item.lang);
+  const del=document.createElement("button");del.className="btn";del.textContent="Delete";
+  del.onclick=()=>{const updated=list.filter(x=>x.id!==item.id);localStorage.setItem(SAVED_CODE_KEY,JSON.stringify(updated));showSavedCode()};
+  box.append(title,document.createElement("br"),preview,copy,down,del);root.appendChild(box);
+ });
+ $("savedModal").classList.add("show");
+}
+function newChat(){
+ activeChat=null;$("chatTitle").textContent="New conversation";
+ showWorkspace();renderMessages();
+}
+
+/* UI EVENTS */
+$("loginBtn").onclick=()=>authAction("login");
+$("signupBtn").onclick=()=>authAction("signup");
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")authAction("login")});
+$("sendBtn").onclick=()=>sendMessage();
+$("prompt").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}
+});
+$("prompt").addEventListener("input",e=>{
+ e.target.style.height="43px";e.target.style.height=Math.min(e.target.scrollHeight,150)+"px";
+});
+$("startBtn").onclick=newChat;$("newChatNav").onclick=newChat;$("topNewChat").onclick=newChat;
+$("homeNav").onclick=showHome;
+$("openSide").onclick=()=>$("sidebar").classList.add("open");
+$("closeSide").onclick=()=>$("sidebar").classList.remove("open");
+$("savedNav").onclick=showSavedCode;
+$("closeSaved").onclick=()=>$("savedModal").classList.remove("show");
+$("closePreview").onclick=()=>{
+ $("previewModal").classList.remove("show");$("previewFrame").srcdoc="";
+};
+$("previewModal").addEventListener("click",e=>{if(e.target===$("previewModal"))$("closePreview").click()});
+$("savedModal").addEventListener("click",e=>{if(e.target===$("savedModal"))$("closeSaved").click()});
+$("themeBtn").onclick=()=>{
+ document.body.classList.toggle("light");
+ const light=document.body.classList.contains("light");
+ $("themeBtn").innerHTML=light?'<svg><use href="#i-sun"/></svg>':'<svg><use href="#i-moon"/></svg>';
+ localStorage.setItem("poko_theme",light?"light":"dark");
+};
+$("logoutBtn").onclick=async()=>{stopVoice();await db.auth.signOut();session=null;usernameNow="";activeChat=null;showAuth()};
+document.querySelectorAll(".feature").forEach(card=>card.onclick=()=>{newChat();sendMessage(card.dataset.prompt)});
+
+if(localStorage.getItem("poko_theme")==="light"){
+ document.body.classList.add("light");$("themeBtn").innerHTML='<svg><use href="#i-sun"/></svg>';
+}
+
+/* VOICE INPUT */
+function stopVoice(){
+ if(recognition){try{recognition.stop()}catch(e){}}
+ isListening=false;$("micBtn").classList.remove("listening");$("voiceWave").classList.remove("active");
+}
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){alert("Voice input is not supported in this browser. Try updated Chrome.");return}
+ if(isListening){stopVoice();return}
+ recognition=new SpeechRecognition();recognition.lang="en-IN";recognition.interimResults=true;recognition.continuous=false;
+ recognition.onstart=()=>{isListening=true;$("micBtn").classList.add("listening");$("voiceWave").classList.add("active")};
+ recognition.onresult=event=>{
+  let result="";
+  for(let i=0;i<event.results.length;i++)result+=event.results[i][0].transcript;
+  $("prompt").value=result;$("prompt").dispatchEvent(new Event("input"));
+ };
+ recognition.onerror=()=>{};
+ recognition.onend=()=>{isListening=false;$("micBtn").classList.remove("listening");$("voiceWave").classList.remove("active")};
+ try{recognition.start()}catch(e){stopVoice()}
+}
+$("micBtn").onclick=startVoice;
+
+/* PARTICLE ANIMATION */
+(()=>{
+ const canvas=$("particleCanvas"),ctx=canvas.getContext("2d");let w=0,h=0,particles=[];
+ function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
+  canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  particles=Array.from({length:Math.min(65,Math.floor(w/17))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.7+.5,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.3,a:Math.random()*.55+.15}));
+ }
+ function draw(){
+  ctx.clearRect(0,0,w,h);
+  for(const p of particles){
+   p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=w;if(p.x>w)p.x=0;if(p.y<0)p.y=h;if(p.y>h)p.y=0;
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+   ctx.fillStyle=`rgba(90,255,199,${p.a})`;ctx.fill();
+  }
+  requestAnimationFrame(draw);
+ }
+ resize();draw();window.addEventListener("resize",resize);
+})();
+
+/* PWA INSTALL */
+let installPrompt=null;
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();installPrompt=event;$("installBtn").hidden=false;
+});
+$("installBtn").onclick=async()=>{
+ if(!installPrompt){alert("Chrome menu থেকে Install app / Add to Home screen নির্বাচন করো।");return}
+ installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("installBtn").hidden=true;
+};
+window.addEventListener("appinstalled",()=>{installPrompt=null;$("installBtn").hidden=true});
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.error("Service Worker:",e)));
+}
+
+/* START */
+restoreSession();
 </script>
+ v
+ 
+<style>
+#pokoInstallBtn {
+  position:fixed;
+  right:18px;
+  bottom:20px;
+  z-index:99999;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 20px;
+  border:1px solid rgba(0,255,190,.5);
+  border-radius:16px;
+  color:white;
+  background:linear-gradient(135deg,#063d32,#087d65);
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 0 25px rgba(0,255,180,.25);
+  transition:.3s;
+}
+#pokoInstallBtn:hover {
+  transform:translateY(-4px);
+  box-shadow:0 0 35px rgba(0,255,180,.5);
+}
+#pokoInstallBtn svg {
+  width:21px;
+  height:21px;
+}
+</style>
+
+<button id="pokoInstallBtn">
+  <svg viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12m-5-5 5 5 5-5"/>
+    <path d="M5 17v3h14v-3"/>
+  </svg>
+  Install POKO App
+</button>
+
+<script>
+(() => {
+  const btn = document.getElementById("pokoInstallBtn");
+  let installPrompt = null;
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js")
+        .catch(error => console.error("SW error:", error));
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    btn.style.display = "flex";
+  });
+
+  btn.addEventListener("click", async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+    } else {
+      alert("Chrome menu (⋮) খুলে Install app অথবা Add to Home Screen চাপো।");
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    btn.style.display = "none";
+  });
+})();
+ window.addEventListener("appinstalled", () => {
+  const btn = document.getElementById("pokoInstallBtn");
+  if (btn) btn.style.display = "none";
+});if (window.matchMedia("(display-mode: standalone)").matches) {
+  document.getElementById("pokoInstallBtn").style.display = "none";
+}
+</script>
+
 </body>
 </html>
