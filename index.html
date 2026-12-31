@@ -721,5 +721,81 @@ if("serviceWorker" in navigator){
 /* START */
 restoreSession();
 </script>
+ v
+ 
+<style>
+#pokoInstallBtn {
+  position:fixed;
+  right:18px;
+  bottom:20px;
+  z-index:99999;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 20px;
+  border:1px solid rgba(0,255,190,.5);
+  border-radius:16px;
+  color:white;
+  background:linear-gradient(135deg,#063d32,#087d65);
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 0 25px rgba(0,255,180,.25);
+  transition:.3s;
+}
+#pokoInstallBtn:hover {
+  transform:translateY(-4px);
+  box-shadow:0 0 35px rgba(0,255,180,.5);
+}
+#pokoInstallBtn svg {
+  width:21px;
+  height:21px;
+}
+</style>
+
+<button id="pokoInstallBtn">
+  <svg viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12m-5-5 5 5 5-5"/>
+    <path d="M5 17v3h14v-3"/>
+  </svg>
+  Install POKO App
+</button>
+
+<script>
+(() => {
+  const btn = document.getElementById("pokoInstallBtn");
+  let installPrompt = null;
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js")
+        .catch(error => console.error("SW error:", error));
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    btn.style.display = "flex";
+  });
+
+  btn.addEventListener("click", async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+    } else {
+      alert("Chrome menu (⋮) খুলে Install app অথবা Add to Home Screen চাপো।");
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    btn.style.display = "none";
+  });
+})();
+</script>
+
 </body>
 </html>
