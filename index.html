@@ -795,6 +795,12 @@ restoreSession();
     btn.style.display = "none";
   });
 })();
+ window.addEventListener("appinstalled", () => {
+  const btn = document.getElementById("pokoInstallBtn");
+  if (btn) btn.style.display = "none";
+});if (window.matchMedia("(display-mode: standalone)").matches) {
+  document.getElementById("pokoInstallBtn").style.display = "none";
+}
 </script>
 
 </body>
