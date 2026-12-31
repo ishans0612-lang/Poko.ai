@@ -777,5 +777,43 @@ applyTheme();
 /* START */
 restoreSession();
 </script>
+ 
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("POKO Service Worker Ready"))
+      .catch(error => console.error("PWA error:", error));
+  });
+}
+
+let pokoInstallPrompt;
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  pokoInstallPrompt = event;
+
+  const button = document.getElementById("installPoko");
+  if (button) button.hidden = false;
+});
+
+window.addEventListener("appinstalled", () => {
+  pokoInstallPrompt = null;
+  const button = document.getElementById("installPoko");
+  if (button) button.hidden = true;
+});
+
+async function installPOKO() {
+  if (!pokoInstallPrompt) {
+    alert("Chrome menu থেকে Add to Home screen নির্বাচন করো।");
+    return;
+  }
+
+  pokoInstallPrompt.prompt();
+  await pokoInstallPrompt.userChoice;
+  pokoInstallPrompt = null;
+}
+</script>
+
 </body>
 </html>
